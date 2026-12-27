@@ -1,6 +1,6 @@
 # Campus Lost & Found — Project Report
 
-**Live Production App:** [https://campus-found-app.vercel.app](https://campus-found-app.vercel.app)  
+**Live Production App:** [https://campus-lost-found-live.vercel.app](https://campus-lost-found-live.vercel.app)  
 **Vercel Dashboard:** [https://vercel.com/jinglesa/campus-lost-found](https://vercel.com/jinglesa/campus-lost-found)  
 **GitHub Repository:** [https://github.com/Jinglesa02/Campus-Lost-Found](https://github.com/Jinglesa02/Campus-Lost-Found)  
 **Local Project Root:** `/Users/kosanamsrisaisatish/Desktop/New/campus-lost-found`  
@@ -122,4 +122,4 @@ Classes: **High Match (`≥ 75%`)**, **Possible Match (`50–74%`)**, **Low (`< 
 - Resend email delivery (`RESEND_API_KEY`, `EMAIL_FROM_ADDRESS`) and scheduled `pg_cron` expiry job.
 - `apps/mobile` Android/iOS emulator testing and EAS builds.
 - Live GitHub push (pending empty repository creation at `https://github.com/Jinglesa02/Campus-Lost-Found`) and `vercel git connect`.
-- Live domain configured publicly: `https://campus-found-app.vercel.app` (follows all future production deployments).
+- Live domain configured publicly: `https://campus-lost-found-live.vercel.app` (follows all future production deployments).
