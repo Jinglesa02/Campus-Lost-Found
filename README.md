@@ -1,5 +1,7 @@
 # Campus Lost & Found
 
+**Live Production Demo:** [https://campus-lost-found-delta-six.vercel.app](https://campus-lost-found-delta-six.vercel.app)
+
 A production-quality Campus Lost & Found platform built as a TypeScript monorepo: **web first (Next.js App Router + single REST API)**, **Expo mobile app in Release 3**.
 
 ## Repository Structure
