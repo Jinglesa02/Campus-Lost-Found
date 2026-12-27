@@ -1,0 +1,29 @@
+{
+  "name": "campus-lost-found",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Production-quality Campus Lost & Found platform monorepo (Next.js web + REST API, shared packages, future Expo mobile app).",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20.11.0",
+    "npm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev": "npm run dev --workspace=@campus/web",
+    "build": "npm run build --workspaces --if-present",
+    "start": "npm run start --workspace=@campus/web",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "test:e2e": "npm run test:e2e --workspace=@campus/web",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,mjs,json,css,md}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,mjs,json,css,md}\""
+  },
+  "devDependencies": {
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.2"
+  }
+}

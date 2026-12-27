@@ -1,0 +1,78 @@
+/* Campus Lost & Found — Semantic Design Tokens (Refined Modern Indigo Palette) */
+
+:root {
+  /* Core brand & neutrals */
+  --color-primary: #1e1b4b;
+  --color-primary-hover: #151238;
+  --color-secondary: #475569;
+  --color-accent: #4f46e5;
+  --color-accent-hover: #4338ca;
+  --color-accent-soft: #eef2ff;
+
+  /* Surfaces & canvas */
+  --color-bg: #f3f5fc;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #eef1f9;
+
+  /* Typography */
+  --color-text-main: #0f172a;
+  --color-text-secondary: #64748b;
+  --color-text-muted: #475569;
+
+  /* Semantic feedback */
+  --color-success: #10b981;
+  --color-success-surface: #ecfdf5;
+  --color-success-text: #065f46;
+  --color-warning: #f59e0b;
+  --color-warning-surface: #fffbeb;
+  --color-warning-text: #92400e;
+  --color-error: #ef4444;
+  --color-error-surface: #fef2f2;
+  --color-error-text: #991b1b;
+
+  /* Borders */
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  /* Clean indigo-tinted elevation */
+  --shadow-xs: 0 1px 2px 0 rgba(30, 27, 75, 0.04);
+  --shadow-sm: 0 2px 8px -1px rgba(30, 27, 75, 0.07), 0 1px 2px -1px rgba(30, 27, 75, 0.04);
+  --shadow-md: 0 10px 26px -6px rgba(79, 70, 229, 0.12), 0 2px 8px -2px rgba(30, 27, 75, 0.05);
+  --shadow-lg: 0 20px 44px -12px rgba(30, 27, 75, 0.18);
+
+  /* Motion */
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --easing-standard: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Genuine deep obsidian-indigo dark theme */
+[data-theme='dark'] {
+  --color-primary: #312e81;
+  --color-primary-hover: #3730a3;
+  --color-secondary: #94a3b8;
+  --color-accent: #6366f1;
+  --color-accent-hover: #818cf8;
+  --color-accent-soft: #1e2246;
+  --color-bg: #0b1020;
+  --color-surface: #12192e;
+  --color-surface-subtle: #1b2440;
+  --color-text-main: #f8fafc;
+  --color-text-secondary: #94a3b8;
+  --color-text-muted: #cbd5e1;
+  --color-border: #23304f;
+  --color-border-strong: #33456b;
+  --color-success-surface: #0b2e23;
+  --color-success-text: #6ee7b7;
+  --color-warning-surface: #33240a;
+  --color-warning-text: #fcd34d;
+  --color-error-surface: #3b1219;
+  --color-error-text: #fca5a5;
+}

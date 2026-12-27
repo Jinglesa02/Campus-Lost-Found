@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "Campus Lost & Found",
+    "slug": "campus-lost-found",
+    "version": "0.1.0",
+    "scheme": "campusfound",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "plugins": ["expo-router", "expo-secure-store", "expo-image-picker", "expo-notifications"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "edu.campus.lostfound"
+    },
+    "android": {
+      "package": "edu.campus.lostfound",
+      "permissions": ["CAMERA", "READ_MEDIA_IMAGES"]
+    }
+  }
+}
