@@ -139,11 +139,6 @@ export default function LoginPage() {
             Create an account
           </Link>
         </p>
-
-        <p className="rounded-[var(--radius-sm)] bg-surface-subtle p-2.5 text-[11px] text-text-muted">
-          Dev tip: use <code>unverified@campus.edu</code>, <code>wrong@campus.edu</code>, or{' '}
-          <code>unauthorized@campus.edu</code> to preview distinct auth error states.
-        </p>
       </CardContent>
     </Card>
   );
