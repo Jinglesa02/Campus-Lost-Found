@@ -181,7 +181,7 @@ export default function LoginPage() {
               id="login-email"
               type="email"
               autoComplete="email"
-              placeholder="name@campus.edu"
+              placeholder="name@college.edu.in"
               hasError={Boolean(form.formState.errors.email)}
               className="mt-1.5"
               {...form.register('email')}

@@ -9,17 +9,36 @@ export const paginationQuerySchema = z.object({
 
 export const safeEmailSchema = z.string().trim().toLowerCase().email('Enter a valid email address');
 
+export function isEmailDomainAllowed(
+  email: string,
+  allowedDomains: readonly string[],
+): boolean {
+  const normalizedDomains = allowedDomains.map((d) => d.trim().toLowerCase()).filter(Boolean);
+  if (normalizedDomains.length === 0) return true;
+
+  const domain = email.split('@')[1]?.trim().toLowerCase();
+  if (!domain) return false;
+
+  return normalizedDomains.some((pattern) => {
+    if (pattern === '*') return true;
+    if (pattern.startsWith('*.')) {
+      const suffix = pattern.slice(1); // e.g. ".edu.in"
+      return domain.endsWith(suffix) && domain.length > suffix.length;
+    }
+    if (pattern.startsWith('.')) {
+      return domain.endsWith(pattern) && domain.length > pattern.length;
+    }
+    return domain === pattern;
+  });
+}
+
 export function createAllowedDomainEmailSchema(allowedDomains: readonly string[]) {
   const normalizedDomains = allowedDomains.map((d) => d.trim().toLowerCase()).filter(Boolean);
 
   return safeEmailSchema.refine(
-    (email) => {
-      if (normalizedDomains.length === 0) return true;
-      const domain = email.split('@')[1]?.toLowerCase();
-      return domain ? normalizedDomains.includes(domain) : false;
-    },
+    (email) => isEmailDomainAllowed(email, normalizedDomains),
     {
-      message: `Please use an approved campus email domain (${normalizedDomains.join(', ')})`,
+      message: `Please use an approved college or university email (${normalizedDomains.join(', ')})`,
     },
   );
 }

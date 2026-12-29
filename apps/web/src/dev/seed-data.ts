@@ -24,7 +24,8 @@ import type {
 } from '@campus/types';
 
 export const DEV_ALLOWED_EMAIL_DOMAINS = (
-  process.env.NEXT_PUBLIC_ALLOWED_EMAIL_DOMAINS ?? 'campus.edu,university.edu'
+  process.env.NEXT_PUBLIC_ALLOWED_EMAIL_DOMAINS ??
+  '*.edu,*.edu.in,*.ac.in,*.ac.uk,*.edu.au,campus.edu,university.edu'
 )
   .split(',')
   .map((d) => d.trim().toLowerCase())

@@ -81,7 +81,7 @@ export default function RegisterPage() {
       <CardHeader>
         <CardTitle className="text-xl">Create your account</CardTitle>
         <CardDescription>
-          Allowed domains: {settings.allowedEmailDomains.join(', ')}
+          Use your college or university email ({settings.allowedEmailDomains.join(', ')})
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -111,7 +111,7 @@ export default function RegisterPage() {
             <Input
               id="reg-email"
               type="email"
-              placeholder={`you@${settings.allowedEmailDomains[0] ?? 'campus.edu'}`}
+              placeholder="you@college.edu.in"
               hasError={Boolean(errors.email)}
               className="mt-1.5"
               {...form.register('email')}

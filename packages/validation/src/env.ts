@@ -8,7 +8,9 @@ export const publicEnvSchema = z.object({
 });
 
 export const serverEnvSchema = publicEnvSchema.extend({
-  ALLOWED_EMAIL_DOMAINS: z.string().default('campus.edu,university.edu'),
+  ALLOWED_EMAIL_DOMAINS: z
+    .string()
+    .default('*.edu,*.edu.in,*.ac.in,*.ac.uk,*.edu.au,campus.edu,university.edu'),
   SUPABASE_SERVICE_ROLE_KEY: z.string().optional().or(z.literal('')),
   SUPABASE_STORAGE_BUCKET: z.string().default('item-images'),
   RESEND_API_KEY: z.string().optional().or(z.literal('')),

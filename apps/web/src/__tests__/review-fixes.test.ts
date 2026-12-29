@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { canClaimItem, evaluateItemMatch } from '@campus/shared';
-import { DEV_MATCHES, DEV_PUBLIC_ITEMS } from '@/dev/seed-data';
+import { createAllowedDomainEmailSchema, isEmailDomainAllowed } from '@campus/validation';
+import { DEV_ALLOWED_EMAIL_DOMAINS, DEV_MATCHES, DEV_PUBLIC_ITEMS } from '@/dev/seed-data';
 import { computeItemAnalytics } from '@/lib/analytics';
 import { signDemoSessionToken, verifyDemoSessionToken } from '@/lib/demo-token';
 
@@ -69,5 +70,23 @@ describe('Review Fixes Verification', () => {
     expect(await verifyDemoSessionToken(token)).toBe('staff');
     expect(await verifyDemoSessionToken(token.replace('staff', 'super_admin'))).toBeNull();
     expect(await verifyDemoSessionToken('invalid.token')).toBeNull();
+  });
+
+  it('accepts academic wildcard domains including @mvgrce.edu.in while rejecting personal or spoofed domains', () => {
+    const schema = createAllowedDomainEmailSchema(DEV_ALLOWED_EMAIL_DOMAINS);
+    expect(schema.safeParse('student@mvgrce.edu.in').success).toBe(true);
+    expect(schema.safeParse('student@mail.mvgrce.edu.in').success).toBe(true);
+    expect(schema.safeParse('user@iitb.ac.in').success).toBe(true);
+    expect(schema.safeParse('user@stanford.edu').success).toBe(true);
+    expect(schema.safeParse('user@ox.ac.uk').success).toBe(true);
+    expect(schema.safeParse('user@unimelb.edu.au').success).toBe(true);
+    expect(schema.safeParse('user@campus.edu').success).toBe(true);
+
+    // Reject personal & spoofed domains
+    expect(schema.safeParse('user@gmail.com').success).toBe(false);
+    expect(schema.safeParse('user@yahoo.com').success).toBe(false);
+    expect(schema.safeParse('user@mvgrce.edu.in.evil.com').success).toBe(false);
+    expect(isEmailDomainAllowed('user@.edu.in', ['*.edu.in'])).toBe(false);
+    expect(isEmailDomainAllowed('user@fake-edu.in', ['*.edu.in'])).toBe(false);
   });
 });
