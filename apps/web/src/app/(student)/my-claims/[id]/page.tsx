@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeft, QrCode } from 'lucide-react';
 import { claimInfoResponseSchema } from '@campus/validation';
+import { SITE_CONFIG } from '@/lib/site-config';
 import { useDevStore } from '@/dev/dev-store';
 import { ActivityTimeline } from '@/components/features/activity-timeline';
 import {
@@ -92,7 +93,7 @@ export default function MyClaimDetailPage({ params }: { params: Promise<{ id: st
     {
       id: 'st-5',
       title: 'Ready for collection',
-      description: 'Bring campus photo ID to Student Union Room 102.',
+      description: `Bring campus photo ID to ${SITE_CONFIG.contact.deskLocation}.`,
       timestamp: stageDone(['ready_for_collection', 'returned'])
         ? claim.updatedAt.slice(0, 10)
         : '—',
@@ -146,8 +147,8 @@ export default function MyClaimDetailPage({ params }: { params: Promise<{ id: st
 
       {claim.status === 'ready_for_collection' && (
         <Alert tone="success" title="Collection Instructions">
-          Visit the Lost &amp; Found Desk at <strong>Student Union, Room 102</strong> (Mon–Fri, 9:00
-          AM – 5:30 PM) with your physical campus photo ID. Quote reference{' '}
+          Visit the Lost &amp; Found Desk at <strong>{SITE_CONFIG.contact.deskLocation}</strong> (
+          {SITE_CONFIG.contact.hours}) with your physical campus photo ID. Quote reference{' '}
           <strong>{claim.id}</strong>.
         </Alert>
       )}

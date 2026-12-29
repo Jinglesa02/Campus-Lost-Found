@@ -1,6 +1,13 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ClipboardCheck, FilePlus2, Handshake, ShieldCheck, Sparkles } from 'lucide-react';
 import { Button, Card, CardContent } from '@/components/ui';
+
+export const metadata: Metadata = {
+  title: 'How It Works',
+  description:
+    'Step-by-step workflow from reporting a lost or found item to private verification and recorded handover.',
+};
 
 const STEPS = [
   {

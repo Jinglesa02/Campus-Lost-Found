@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
+import { DEMO_SESSION_COOKIE, isDemoModeEnabled } from '@/lib/demo-mode';
+import { verifyDemoSessionToken } from '@/lib/demo-token';
 
 const PROTECTED_STUDENT_PREFIXES = [
   '/dashboard',
@@ -11,13 +13,52 @@ const PROTECTED_STUDENT_PREFIXES = [
   '/settings',
 ];
 
+function isProtectedPath(path: string) {
+  const isStaff = path.startsWith('/staff');
+  const isAdmin = path.startsWith('/admin');
+  const isStudent = PROTECTED_STUDENT_PREFIXES.some((p) => path.startsWith(p));
+  return { isStaff, isAdmin, isStudent, any: isStaff || isAdmin || isStudent };
+}
+
+function redirectToLogin(request: NextRequest, path: string) {
+  const loginUrl = request.nextUrl.clone();
+  loginUrl.pathname = '/login';
+  loginUrl.searchParams.set('next', path);
+  return NextResponse.redirect(loginUrl);
+}
+
 export async function middleware(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+  const { isStaff, isAdmin, any: requiresAuth } = isProtectedPath(path);
+
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-  // When Supabase credentials are not configured yet, let pages render gracefully
-  // so local UI preview/builds work without crashing. Live enforcement runs once configured.
+  // Fail closed when Supabase is not configured:
+  // - If explicit isolated demo mode is active, require a signed demo session cookie & enforce roles.
+  // - Otherwise, block all protected routes and redirect to /login.
   if (!url || !anonKey) {
+    if (!requiresAuth) {
+      return NextResponse.next();
+    }
+
+    if (!isDemoModeEnabled()) {
+      return redirectToLogin(request, path);
+    }
+
+    const token = request.cookies.get(DEMO_SESSION_COOKIE)?.value;
+    const role = await verifyDemoSessionToken(token);
+    if (!role) {
+      return redirectToLogin(request, path);
+    }
+
+    if (isAdmin && role !== 'super_admin') {
+      return NextResponse.redirect(new URL('/dashboard', request.url));
+    }
+    if (isStaff && role !== 'staff' && role !== 'super_admin') {
+      return NextResponse.redirect(new URL('/dashboard', request.url));
+    }
+
     return NextResponse.next();
   }
 
@@ -39,16 +80,8 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const path = request.nextUrl.pathname;
-  const isStaff = path.startsWith('/staff');
-  const isAdmin = path.startsWith('/admin');
-  const isStudent = PROTECTED_STUDENT_PREFIXES.some((p) => path.startsWith(p));
-
-  if ((isStaff || isAdmin || isStudent) && !user) {
-    const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = '/login';
-    loginUrl.searchParams.set('next', path);
-    return NextResponse.redirect(loginUrl);
+  if (requiresAuth && !user) {
+    return redirectToLogin(request, path);
   }
 
   if (user && (isStaff || isAdmin)) {
@@ -56,6 +89,7 @@ export async function middleware(request: NextRequest) {
       .from('profiles')
       .select('role')
       .eq('id', user.id)
+      .is('deleted_at', null)
       .single();
 
     const role = profile?.role ?? 'student';
@@ -71,5 +105,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|api/health).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|api/health|api/auth).*)'],
 };

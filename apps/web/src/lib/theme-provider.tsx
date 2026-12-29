@@ -20,26 +20,31 @@ function getSystemTheme(): 'light' | 'dark' {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [mode, setModeState] = useState<ThemeMode>('system');
+  const [mode, setModeState] = useState<ThemeMode>('light');
   const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>('light');
 
-  const applyTheme = useCallback((nextMode: ThemeMode) => {
+  const applyTheme = useCallback((nextMode: ThemeMode, animate = false) => {
     const resolved = nextMode === 'system' ? getSystemTheme() : nextMode;
     setResolvedTheme(resolved);
     if (typeof document !== 'undefined') {
-      document.documentElement.setAttribute('data-theme', resolved);
+      const root = document.documentElement;
+      if (animate) {
+        root.classList.add('theme-transition');
+        window.setTimeout(() => root.classList.remove('theme-transition'), 440);
+      }
+      root.setAttribute('data-theme', resolved);
     }
   }, []);
 
   useEffect(() => {
-    const saved = (localStorage.getItem(STORAGE_KEY) as ThemeMode | null) ?? 'system';
+    const saved = (localStorage.getItem(STORAGE_KEY) as ThemeMode | null) ?? 'light';
     setModeState(saved);
-    applyTheme(saved);
+    applyTheme(saved, false);
 
     const media = window.matchMedia('(prefers-color-scheme: dark)');
     const listener = () => {
-      const current = (localStorage.getItem(STORAGE_KEY) as ThemeMode | null) ?? 'system';
-      if (current === 'system') applyTheme('system');
+      const current = (localStorage.getItem(STORAGE_KEY) as ThemeMode | null) ?? 'light';
+      if (current === 'system') applyTheme('system', true);
     };
     media.addEventListener('change', listener);
     return () => media.removeEventListener('change', listener);
@@ -49,7 +54,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     (next: ThemeMode) => {
       setModeState(next);
       localStorage.setItem(STORAGE_KEY, next);
-      applyTheme(next);
+      applyTheme(next, true);
     },
     [applyTheme],
   );

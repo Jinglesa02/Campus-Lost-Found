@@ -1,3 +1,4 @@
+import { canAccessStaffPermission } from '@campus/shared';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import {
   errorJson,
@@ -9,6 +10,7 @@ import { requireSession } from '@/lib/server/auth-guard';
 
 /**
  * Sanitized digital receipt endpoint.
+ * Strictly limited to the collector or staff with `can_manage_handovers`.
  * NEVER includes private identifying details.
  */
 export async function GET(_req: Request, context: { params: Promise<{ receiptRef: string }> }) {
@@ -29,6 +31,17 @@ export async function GET(_req: Request, context: { params: Promise<{ receiptRef
       .single();
 
     if (error || !data) return errorJson(404, 'NOT_FOUND', 'Receipt not found.');
+
+    const isCollector = data.collector_id === auth.session.userId;
+    const isAuthorizedStaff = canAccessStaffPermission(
+      auth.session.role,
+      auth.session.permissions,
+      'can_manage_handovers',
+    );
+    if (!isCollector && !isAuthorizedStaff) {
+      return errorJson(403, 'FORBIDDEN', 'You do not have access to this receipt.');
+    }
+
     return okJson({
       receiptReference: data.receipt_reference,
       handedOverAt: data.handed_over_at,

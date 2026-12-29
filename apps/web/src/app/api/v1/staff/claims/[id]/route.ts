@@ -1,5 +1,10 @@
+import { cookies } from 'next/headers';
 import { z } from 'zod';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { DEMO_SESSION_COOKIE, isDemoModeEnabled } from '@/lib/demo-mode';
+import { verifyDemoSessionToken } from '@/lib/demo-token';
+import { DEV_CLAIMS, DEV_PUBLIC_ITEMS, DEV_USERS } from '@/dev/seed-data';
+import { DEV_PRIVATE_DETAILS_BY_ITEM_ID } from '@/dev/server-private-details';
 import {
   errorJson,
   handleApiError,
@@ -20,10 +25,34 @@ const decisionSchema = z.object({
  */
 export async function GET(_req: Request, context: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await context.params;
+
+    if (isDemoModeEnabled()) {
+      const cookieStore = await cookies();
+      const role = await verifyDemoSessionToken(cookieStore.get(DEMO_SESSION_COOKIE)?.value);
+      if (!role) {
+        return errorJson(401, 'UNAUTHORIZED', 'Please sign in to continue.');
+      }
+      if (role !== 'staff' && role !== 'super_admin') {
+        return errorJson(403, 'FORBIDDEN', 'Only authorized staff can view verification details.');
+      }
+
+      const claim = DEV_CLAIMS.find((c) => c.id === id);
+      if (!claim) {
+        return okJson({ claim: null, privateDetails: null });
+      }
+      const item = DEV_PUBLIC_ITEMS.find((i) => i.id === claim.itemId) ?? null;
+      const claimant = DEV_USERS.find((u) => u.id === claim.claimantId) ?? null;
+      const privateDetails = DEV_PRIVATE_DETAILS_BY_ITEM_ID[claim.itemId] ?? null;
+      return okJson({
+        claim: { ...claim, item, claimant: claimant ? { fullName: claimant.fullName, email: claimant.email, institutionalId: claimant.institutionalId } : null },
+        privateDetails,
+      });
+    }
+
     const auth = await requireStaffPermission('can_verify_claims');
     if (!auth.ok) return auth.response;
 
-    const { id } = await context.params;
     const supabase = await createSupabaseServerClient();
     if (!supabase) return supabaseUnconfiguredJson();
 

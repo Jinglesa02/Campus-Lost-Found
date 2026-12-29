@@ -54,7 +54,7 @@ const HOW_IT_WORKS = [
     step: '01',
     title: 'Report an Item',
     description:
-      'Log a lost or found belonging in under two minutes with campus location, date, and an optional photo.',
+      'Log a lost or found belonging with campus location, date, description, and an optional photo.',
     icon: FilePlus2,
     iconWrap: 'bg-indigo-100 text-indigo-600',
     accentBar: 'border-t-indigo-500',
@@ -86,13 +86,6 @@ const HOW_IT_WORKS = [
     iconWrap: 'bg-emerald-100 text-emerald-600',
     accentBar: 'border-t-emerald-500',
   },
-];
-
-const TRUST_METRICS = [
-  { value: '35 / 25 / 20', label: 'Transparent match weights (category · name · location)', dot: 'bg-indigo-500' },
-  { value: '< 2 min', label: 'Average time to file a lost or found report', dot: 'bg-emerald-500' },
-  { value: '100% Sealed', label: 'Private identifying clues hidden from public view', dot: 'bg-rose-500' },
-  { value: '30 Days', label: 'Active tracking window with smart reminders', dot: 'bg-amber-500' },
 ];
 
 const FAQ_ITEMS: AccordionItemData[] = [
@@ -136,8 +129,19 @@ const FAQ_ITEMS: AccordionItemData[] = [
 
 export default function LandingPage() {
   const router = useRouter();
-  const { items } = useDevStore();
+  const { items, categories } = useDevStore();
   const [heroSearch, setHeroSearch] = useState('');
+
+  const activeFoundCount = items.filter((i) => i.type === 'found' && i.status !== 'returned' && i.status !== 'expired').length;
+  const activeLostCount = items.filter((i) => i.type === 'lost' && i.status !== 'returned' && i.status !== 'expired').length;
+  const returnedCount = items.filter((i) => i.status === 'returned').length;
+
+  const liveMetrics = [
+    { value: String(activeFoundCount), label: 'Active found listings ready to browse', dot: 'bg-indigo-500' },
+    { value: String(activeLostCount), label: 'Active lost reports waiting for a match', dot: 'bg-amber-500' },
+    { value: String(returnedCount), label: 'Items recorded as returned in this catalog', dot: 'bg-emerald-500' },
+    { value: String(categories.length), label: 'Supported campus item categories', dot: 'bg-rose-500' },
+  ];
 
   const recentFound = items.filter((i) => i.type === 'found' && i.status !== 'expired').slice(0, 3);
   const recentLost = items.filter((i) => i.type === 'lost' && i.status !== 'expired').slice(0, 3);
@@ -164,7 +168,7 @@ export default function LandingPage() {
           <div className="space-y-6 animate-fade-up">
             <div className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-surface/90 px-3.5 py-1.5 text-xs font-medium text-text-main shadow-xs backdrop-blur-sm">
               <span className="flex h-2 w-2 rounded-full bg-success" aria-hidden="true" />
-              Trusted by your campus community
+              Centralized campus lost &amp; found
             </div>
 
             <h1 className="text-3xl font-bold tracking-tight text-text-main leading-[1.14] sm:text-5xl">
@@ -287,8 +291,8 @@ export default function LandingPage() {
           ================================================================ */}
       <section className="border-b border-border/80 band-highlights backdrop-blur-sm">
         <div className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 py-8 sm:px-6 lg:grid-cols-4">
-          {TRUST_METRICS.map((m) => (
-            <div key={m.value} className="space-y-1">
+          {liveMetrics.map((m) => (
+            <div key={m.label} className="space-y-1">
               <div className="flex items-center gap-2">
                 <span className={`h-2.5 w-2.5 rounded-full ${m.dot}`} aria-hidden="true" />
                 <p className="text-xl font-bold tracking-tight text-text-main sm:text-2xl">
@@ -437,6 +441,17 @@ export default function LandingPage() {
                         <span className="font-semibold text-text-main">10 / 10</span>
                       </div>
                       <ProgressBar value={10} max={10} tone="success" />
+                    </div>
+                    <div className="space-y-1">
+                      <div className="flex justify-between text-text-muted">
+                        <span>Description Keywords</span>
+                        <span className="font-semibold text-text-main">4 / 10</span>
+                      </div>
+                      <ProgressBar value={4} max={10} tone="accent" />
+                    </div>
+                    <div className="flex items-center justify-between border-t border-border pt-2 text-[11px] font-semibold text-text-main">
+                      <span>Total Match Score</span>
+                      <span>91 / 100</span>
                     </div>
                   </div>
                 </div>
@@ -653,8 +668,8 @@ export default function LandingPage() {
                 Help keep our campus community connected.
               </h2>
               <p className="text-sm text-white/80 leading-relaxed sm:text-base">
-                Whether you lost something essential or picked up an item left behind, reporting
-                takes less than two minutes.
+                Whether you lost something essential or picked up an item left behind, file a
+                report so campus staff and matching rules can help reconnect it.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">

@@ -1,20 +1,22 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { BrandLogo } from '@/components/features/brand-logo';
+import { DemoModeBanner } from '@/components/features/demo-mode-banner';
 import { AuthIllustration } from '@/components/illustrations/auth-illustration';
+import { SITE_CONFIG } from '@/lib/site-config';
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen bg-background lg:grid lg:grid-cols-2">
+    <div className="flex min-h-screen flex-col bg-background">
+      <DemoModeBanner />
+      <div className="flex-1 lg:grid lg:grid-cols-2">
       {/* Friendly visual panel on desktop */}
       <aside className="hidden flex-col justify-between bg-primary p-10 text-white lg:flex">
         <Link href="/" className="inline-flex items-center gap-2.5 text-white font-semibold">
           <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-surface/15 text-accent font-bold">
             CF
           </span>
-          <span className="text-base tracking-tight">
-            Campus <span className="text-accent">Found</span>
-          </span>
+          <span className="text-base tracking-tight">{SITE_CONFIG.name}</span>
         </Link>
 
         <div className="my-auto flex flex-col items-center text-center space-y-6">
@@ -39,6 +41,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           <BrandLogo />
         </div>
         <div className="w-full max-w-md">{children}</div>
+      </div>
       </div>
     </div>
   );

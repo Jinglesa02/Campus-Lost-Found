@@ -24,6 +24,41 @@ const STAFF_ONLY_TARGETS: readonly ItemStatus[] = [
   'rejected',
 ];
 
+export const CLAIMABLE_ITEM_STATUSES: readonly ItemStatus[] = ['found'];
+
+/**
+ * Only active found reports awaiting claims can receive new ownership claims.
+ * Lost items, items pending staff verification, items already claimed/verified/ready/returned/rejected/expired cannot be claimed.
+ */
+export function canClaimItem(item: { type: 'lost' | 'found'; status: ItemStatus }): {
+  allowed: boolean;
+  reason?: string;
+} {
+  if (item.type !== 'found') {
+    return {
+      allowed: false,
+      reason: 'Only found item reports can be claimed. If you found this lost item, submit a Found Report.',
+    };
+  }
+  if (!CLAIMABLE_ITEM_STATUSES.includes(item.status)) {
+    const messages: Partial<Record<ItemStatus, string>> = {
+      pending_verification:
+        'This item is currently pending staff verification and cannot be claimed yet.',
+      claim_requested: 'An ownership claim for this item is already under review by staff.',
+      verified: 'Ownership for this item has already been verified.',
+      ready_for_collection: 'This item is already approved and awaiting pickup by the owner.',
+      returned: 'This item has already been returned to its owner.',
+      rejected: 'This listing has been rejected and is closed to claims.',
+      expired: 'This listing has expired and is closed to claims.',
+    };
+    return {
+      allowed: false,
+      reason: messages[item.status] ?? 'This item is not open for claims.',
+    };
+  }
+  return { allowed: true };
+}
+
 export function canTransitionItemStatus(
   from: ItemStatus,
   to: ItemStatus,

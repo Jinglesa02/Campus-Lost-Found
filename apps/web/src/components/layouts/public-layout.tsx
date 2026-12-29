@@ -1,12 +1,15 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
+import type { UserRole } from '@campus/types';
 import { BrandLogo } from '@/components/features/brand-logo';
+import { DemoModeBanner } from '@/components/features/demo-mode-banner';
 import { ThemeToggle } from '@/components/features/theme-toggle';
 import { Button } from '@/components/ui/button';
+import { SITE_CONFIG } from '@/lib/site-config';
 import { cn } from '@/lib/cn';
 
 const NAV_LINKS = [
@@ -19,9 +22,27 @@ const NAV_LINKS = [
 export function PublicLayoutShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [sessionRole, setSessionRole] = useState<UserRole | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/auth/session')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json: { ok?: boolean; data?: { authenticated?: boolean; role?: UserRole | null } } | null) => {
+        if (!active || !json?.ok) return;
+        setSessionRole(json.data?.authenticated ? (json.data.role ?? null) : null);
+      })
+      .catch(() => {
+        if (active) setSessionRole(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [pathname]);
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
+      <DemoModeBanner />
       <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur-sm">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <BrandLogo />
@@ -109,8 +130,8 @@ export function PublicLayoutShell({ children }: { children: ReactNode }) {
             <div className="space-y-3">
               <BrandLogo />
               <p className="text-xs text-text-muted leading-relaxed">
-                A trusted campus hub connecting students and staff to reunite lost belongings
-                safely.
+                Centralized campus lost and found connecting students and staff with verified
+                handovers.
               </p>
             </div>
             <div>
@@ -142,24 +163,44 @@ export function PublicLayoutShell({ children }: { children: ReactNode }) {
             </div>
             <div>
               <h3 className="text-xs font-semibold uppercase tracking-wide text-text-main">
-                Portals
+                {sessionRole ? 'Your Portal' : 'Account'}
               </h3>
               <ul className="mt-3 space-y-2 text-sm text-text-muted">
-                <li>
-                  <Link href="/dashboard" className="hover:text-text-main">
-                    Student Dashboard
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/staff/dashboard" className="hover:text-text-main">
-                    Staff Operations
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/admin/dashboard" className="hover:text-text-main">
-                    Admin Console
-                  </Link>
-                </li>
+                {!sessionRole && (
+                  <>
+                    <li>
+                      <Link href="/login" className="hover:text-text-main">
+                        Sign In
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/register" className="hover:text-text-main">
+                        Create Account
+                      </Link>
+                    </li>
+                  </>
+                )}
+                {sessionRole && (
+                  <li>
+                    <Link href="/dashboard" className="hover:text-text-main">
+                      Student Dashboard
+                    </Link>
+                  </li>
+                )}
+                {(sessionRole === 'staff' || sessionRole === 'super_admin') && (
+                  <li>
+                    <Link href="/staff/dashboard" className="hover:text-text-main">
+                      Staff Operations
+                    </Link>
+                  </li>
+                )}
+                {sessionRole === 'super_admin' && (
+                  <li>
+                    <Link href="/admin/dashboard" className="hover:text-text-main">
+                      Admin Console
+                    </Link>
+                  </li>
+                )}
               </ul>
             </div>
             <div>
@@ -167,16 +208,19 @@ export function PublicLayoutShell({ children }: { children: ReactNode }) {
                 Campus Desk
               </h3>
               <p className="mt-3 text-sm text-text-muted leading-relaxed">
-                Student Union, Room 102
+                {SITE_CONFIG.contact.deskLocation}
                 <br />
-                Mon–Fri, 9:00 AM – 5:30 PM
+                {SITE_CONFIG.contact.hours}
                 <br />
-                lostandfound@campus.edu
+                {SITE_CONFIG.contact.email}
               </p>
             </div>
           </div>
           <div className="mt-8 border-t border-border pt-6 flex flex-col gap-2 text-xs text-text-muted sm:flex-row sm:items-center sm:justify-between">
-            <p>© 2026 Campus Lost &amp; Found. Placeholder campus contact details.</p>
+            <p>
+              © 2026 {SITE_CONFIG.name}.
+              {SITE_CONFIG.contact.isPlaceholder ? ' Placeholder campus contact details.' : ''}
+            </p>
             <p>Privacy-first verification · Hidden details never shown publicly</p>
           </div>
         </div>

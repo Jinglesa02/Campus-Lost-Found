@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { canClaimItem } from '@campus/shared';
+import type { ItemStatus } from '@campus/types';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import {
   errorJson,
@@ -52,6 +54,30 @@ export async function POST(request: Request) {
     const body = claimCreateSchema.parse(await request.json());
     const supabase = await createSupabaseServerClient();
     if (!supabase) return supabaseUnconfiguredJson();
+
+    // Enforce server-side that only active found items can receive new claims.
+    const { data: targetItem, error: itemErr } = await supabase
+      .from('public_items_view')
+      .select('id, type, status')
+      .eq('id', body.itemId)
+      .maybeSingle();
+
+    if (itemErr) return handleApiError(itemErr);
+    if (!targetItem) {
+      return errorJson(404, 'NOT_FOUND', 'Item listing not found.');
+    }
+
+    const claimCheck = canClaimItem({
+      type: targetItem.type as 'lost' | 'found',
+      status: targetItem.status as ItemStatus,
+    });
+    if (!claimCheck.allowed) {
+      return errorJson(
+        409,
+        'ITEM_NOT_CLAIMABLE',
+        claimCheck.reason ?? 'This item is not open for ownership claims.',
+      );
+    }
 
     const { data, error } = await supabase
       .from('claims')

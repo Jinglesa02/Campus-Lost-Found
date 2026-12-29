@@ -1,6 +1,7 @@
 'use client';
 
-import { DEV_ADMIN_MONTHLY_SERIES, DEV_TOP_CATEGORIES } from '@/dev/seed-data';
+import { useMemo } from 'react';
+import { computeItemAnalytics } from '@/lib/analytics';
 import {
   DonutSplitChart,
   HorizontalBarList,
@@ -11,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 
 export default function AdminAnalyticsPage() {
   const { items } = useDevStore();
+  const { monthlySeries, topCategories } = useMemo(() => computeItemAnalytics(items), [items]);
   const lostCount = items.filter((i) => i.type === 'lost').length;
   const foundCount = items.filter((i) => i.type === 'found').length;
 
@@ -19,7 +21,7 @@ export default function AdminAnalyticsPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-text-main">Analytics</h1>
         <p className="mt-1 text-sm text-text-muted">
-          Preview charts powered by development seed data. Real SQL views land in Phase 5.
+          Computed live from the same {items.length} item records across the dashboard.
         </p>
       </div>
 
@@ -27,17 +29,17 @@ export default function AdminAnalyticsPage() {
         <Card>
           <CardHeader>
             <CardTitle>Monthly Reporting Volume</CardTitle>
-            <CardDescription>Lost vs found items reported by month.</CardDescription>
+            <CardDescription>Lost vs found items grouped by incident month.</CardDescription>
           </CardHeader>
           <CardContent>
-            <PairedBarChart data={DEV_ADMIN_MONTHLY_SERIES} />
+            <PairedBarChart data={monthlySeries} />
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
             <CardTitle>Report Split</CardTitle>
-            <CardDescription>Ratio of lost and found entries.</CardDescription>
+            <CardDescription>Ratio of lost and found entries ({items.length} total).</CardDescription>
           </CardHeader>
           <CardContent>
             <DonutSplitChart lostCount={lostCount} foundCount={foundCount} />
@@ -48,9 +50,10 @@ export default function AdminAnalyticsPage() {
       <Card>
         <CardHeader>
           <CardTitle>Most Common Categories</CardTitle>
+          <CardDescription>Counts sum to {items.length} reported items.</CardDescription>
         </CardHeader>
         <CardContent>
-          <HorizontalBarList data={DEV_TOP_CATEGORIES} />
+          <HorizontalBarList data={topCategories} />
         </CardContent>
       </Card>
     </div>

@@ -1,9 +1,9 @@
 'use client';
 
-import { use, useState } from 'react';
+import { use, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, CheckCircle2, Lock, MessageSquareMore, XCircle } from 'lucide-react';
-import { DEV_PRIVATE_DETAILS_BY_ITEM_ID } from '@/dev/seed-data';
+import type { ItemPrivateDetails } from '@campus/types';
 import { useDevStore } from '@/dev/dev-store';
 import {
   Alert,
@@ -29,8 +29,39 @@ export default function StaffClaimReviewPage({ params }: { params: Promise<{ id:
   const [rejectOpen, setRejectOpen] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
   const [note, setNote] = useState('');
+  const [privateDetails, setPrivateDetails] = useState<ItemPrivateDetails | null>(null);
+  const [privateError, setPrivateError] = useState<string | null>(null);
 
   const claim = claims.find((c) => c.id === id);
+
+  useEffect(() => {
+    let active = true;
+    setPrivateDetails(null);
+    setPrivateError(null);
+    fetch(`/api/v1/staff/claims/${encodeURIComponent(id)}`)
+      .then(async (res) => {
+        const json = (await res.json().catch(() => null)) as {
+          ok?: boolean;
+          data?: { privateDetails?: ItemPrivateDetails | null };
+          error?: { message?: string };
+        } | null;
+        if (!active) return;
+        if (!res.ok || !json?.ok) {
+          setPrivateError(
+            json?.error?.message ?? 'Authorized staff verification required to view sealed details.',
+          );
+          return;
+        }
+        setPrivateDetails(json.data?.privateDetails ?? null);
+      })
+      .catch(() => {
+        if (active) setPrivateError('Could not load sealed verification details.');
+      });
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
   if (!claim) {
     return (
       <EmptyState
@@ -47,7 +78,6 @@ export default function StaffClaimReviewPage({ params }: { params: Promise<{ id:
 
   const item = items.find((i) => i.id === claim.itemId);
   const claimant = users.find((u) => u.id === claim.claimantId);
-  const privateDetails = item ? DEV_PRIVATE_DETAILS_BY_ITEM_ID[item.id] : undefined;
 
   return (
     <div className="space-y-6">
@@ -127,7 +157,9 @@ export default function StaffClaimReviewPage({ params }: { params: Promise<{ id:
             </div>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
-            {privateDetails ? (
+            {privateError ? (
+              <Alert tone="error">{privateError}</Alert>
+            ) : privateDetails ? (
               <>
                 <div className="rounded-[var(--radius-md)] bg-surface border border-border p-3.5">
                   <p className="text-xs font-semibold text-text-muted">Identifying Marks</p>

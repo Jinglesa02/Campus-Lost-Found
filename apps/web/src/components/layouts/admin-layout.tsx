@@ -18,9 +18,10 @@ import {
   Globe,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/features/brand-logo';
+import { DemoModeBanner } from '@/components/features/demo-mode-banner';
 import { ThemeToggle } from '@/components/features/theme-toggle';
 import { Avatar, Breadcrumbs, Drawer, DropdownMenu, Input } from '@/components/ui';
-import { DEV_USER_BY_ROLE } from '@/dev/seed-data';
+import type { PageSession } from '@/lib/server/page-auth';
 import { cn } from '@/lib/cn';
 
 const ADMIN_NAV = [
@@ -34,12 +35,23 @@ const ADMIN_NAV = [
   { label: 'Settings', href: '/admin/settings', icon: Settings },
 ];
 
-export function AdminLayoutShell({ children }: { children: ReactNode }) {
+export function AdminLayoutShell({
+  children,
+  session,
+}: {
+  children: ReactNode;
+  session: PageSession;
+}) {
   const pathname = usePathname();
   const router = useRouter();
-  const displayUser = DEV_USER_BY_ROLE.super_admin;
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [search, setSearch] = useState('');
+
+  const handleSignOut = async () => {
+    await fetch('/api/auth/demo-session', { method: 'DELETE' }).catch(() => null);
+    router.push('/');
+    router.refresh();
+  };
 
   const segments = pathname.split('/').filter(Boolean);
   const breadcrumbs = [
@@ -91,6 +103,7 @@ export function AdminLayoutShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
+        <DemoModeBanner forceVisible={session.isDemo} />
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border bg-surface/95 px-4 backdrop-blur-sm sm:px-6">
           <div className="flex items-center gap-3 flex-1 max-w-md">
             <button
@@ -129,9 +142,9 @@ export function AdminLayoutShell({ children }: { children: ReactNode }) {
                   type="button"
                   className="flex items-center gap-2 rounded-full p-0.5 hover:bg-surface-subtle cursor-pointer"
                 >
-                  <Avatar name={displayUser.fullName} size="sm" />
+                  <Avatar name={session.fullName} size="sm" />
                   <span className="hidden text-sm font-medium text-text-main sm:inline pr-2">
-                    {displayUser.fullName}
+                    {session.fullName}
                   </span>
                 </button>
               }
@@ -144,10 +157,10 @@ export function AdminLayoutShell({ children }: { children: ReactNode }) {
                 },
                 {
                   id: 'exit',
-                  label: 'Exit Admin',
+                  label: 'Sign Out',
                   icon: <LogOut className="h-4 w-4" />,
                   danger: true,
-                  onSelect: () => router.push('/'),
+                  onSelect: handleSignOut,
                 },
               ]}
             />

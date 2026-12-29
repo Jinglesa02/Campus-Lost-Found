@@ -6,6 +6,7 @@
  */
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { canClaimItem } from '@campus/shared';
 import type {
   AbuseReport,
   AuditLogEntry,
@@ -220,6 +221,14 @@ export function DevStoreProvider({ children }: { children: ReactNode }) {
 
   const submitClaim = useCallback(
     (itemId: string, ownershipProof: string, extraProof?: string): Claim => {
+      const target = items.find((i) => i.id === itemId);
+      if (!target) {
+        throw new Error('Item not found.');
+      }
+      const check = canClaimItem(target);
+      if (!check.allowed) {
+        throw new Error(check.reason ?? 'This item cannot be claimed.');
+      }
       const now = new Date().toISOString();
       const newClaim: Claim = {
         id: `CLM-2026-${Math.floor(10 + Math.random() * 89)}`,
@@ -254,7 +263,7 @@ export function DevStoreProvider({ children }: { children: ReactNode }) {
       );
       return newClaim;
     },
-    [currentUser.id],
+    [currentUser.id, items],
   );
 
   const respondClaimInfo = useCallback(

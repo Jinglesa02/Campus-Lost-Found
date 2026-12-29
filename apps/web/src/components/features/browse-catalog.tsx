@@ -4,6 +4,10 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { SlidersHorizontal, Search, X } from 'lucide-react';
 import { ITEM_STATUSES, type ItemStatus } from '@campus/types';
+
+const WORKFLOW_STATUSES: readonly ItemStatus[] = ITEM_STATUSES.filter(
+  (st) => st !== 'lost' && st !== 'found',
+);
 import { useDevStore } from '@/dev/dev-store';
 import { ItemCard } from './item-card';
 import {
@@ -129,6 +133,12 @@ export function BrowseCatalog({
   const paginated = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   const activeChips: { label: string; clear: () => void }[] = [];
+  if (!hideTypeTabs && typeFilter !== 'all') {
+    activeChips.push({
+      label: `Type: ${typeFilter === 'lost' ? 'Lost' : 'Found'}`,
+      clear: () => setTypeFilter('all'),
+    });
+  }
   if (categoryId) {
     const cat = categories.find((c) => c.id === categoryId);
     activeChips.push({
@@ -155,6 +165,7 @@ export function BrowseCatalog({
   const clearAll = () => {
     setRawSearch('');
     setDebouncedSearch('');
+    if (!hideTypeTabs) setTypeFilter('all');
     setCategoryId('');
     setLocationQuery('');
     setStatusFilter('');
@@ -165,6 +176,25 @@ export function BrowseCatalog({
 
   const filterControls = (
     <div className="space-y-4">
+      {!hideTypeTabs && (
+        <div>
+          <Label htmlFor="filter-type">Report type</Label>
+          <Select
+            id="filter-type"
+            value={typeFilter}
+            onChange={(e) => {
+              setTypeFilter(e.target.value as TypeFilter);
+              setPage(1);
+            }}
+            className="mt-1.5"
+          >
+            <option value="all">All reports</option>
+            <option value="lost">Lost</option>
+            <option value="found">Found</option>
+          </Select>
+        </div>
+      )}
+
       <div>
         <Label htmlFor="filter-category">Category</Label>
         <Select
@@ -210,8 +240,8 @@ export function BrowseCatalog({
           }}
           className="mt-1.5"
         >
-          <option value="">Any status</option>
-          {ITEM_STATUSES.map((st) => (
+          <option value="">Any workflow stage</option>
+          {WORKFLOW_STATUSES.map((st) => (
             <option key={st} value={st}>
               {st.replace(/_/g, ' ')}
             </option>

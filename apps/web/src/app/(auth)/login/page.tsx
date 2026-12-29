@@ -5,8 +5,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, FlaskConical } from 'lucide-react';
 import { loginSchema, type LoginFormValues } from '@campus/validation';
+import { isDemoModeEnabled, isSupabaseConfigured, type DemoRole } from '@/lib/demo-mode';
+import { SITE_CONFIG } from '@/lib/site-config';
+import { useDevStore } from '@/dev/dev-store';
 import {
   Alert,
   Button,
@@ -20,11 +23,37 @@ import {
   useToast,
 } from '@/components/ui';
 
+const DEMO_ACCOUNTS: { role: DemoRole; label: string; email: string; desc: string }[] = [
+  {
+    role: 'student',
+    label: 'Demo Student',
+    email: 'ananya.rao@campus.edu',
+    desc: 'Report items, browse matches, submit claims',
+  },
+  {
+    role: 'staff',
+    label: 'Demo Staff',
+    email: 'kiran.nair@campus.edu',
+    desc: 'Verify claims, inspect sealed details, handovers',
+  },
+  {
+    role: 'super_admin',
+    label: 'Demo Admin',
+    email: 'dr.menon@campus.edu',
+    desc: 'Users, roles, settings, analytics, audit logs',
+  },
+];
+
 export default function LoginPage() {
   const router = useRouter();
+  const { setRole } = useDevStore();
   const { pushToast } = useToast();
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [signingInRole, setSigningInRole] = useState<DemoRole | null>(null);
+
+  const demoEnabled = isDemoModeEnabled();
+  const supabaseReady = isSupabaseConfigured();
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -32,11 +61,47 @@ export default function LoginPage() {
     defaultValues: { email: '', password: '' },
   });
 
+  const signInDemo = async (role: DemoRole) => {
+    setAuthError(null);
+    setSigningInRole(role);
+    try {
+      const res = await fetch('/api/auth/demo-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role }),
+      });
+      const json = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        data?: { redirectTo?: string };
+        error?: { message?: string };
+      } | null;
+      if (!res.ok || !json?.ok) {
+        setAuthError(json?.error?.message ?? 'Could not start demo session.');
+        return;
+      }
+      setRole(role);
+      const next =
+        typeof window !== 'undefined'
+          ? new URLSearchParams(window.location.search).get('next')
+          : null;
+      const safeTarget =
+        next && next.startsWith('/') && !next.startsWith('//')
+          ? next
+          : (json.data?.redirectTo ?? '/dashboard');
+      pushToast({ title: `Signed in as ${role.replace('_', ' ')} (demo mode)`, tone: 'success' });
+      router.push(safeTarget);
+      router.refresh();
+    } catch {
+      setAuthError('Network error starting demo session.');
+    } finally {
+      setSigningInRole(null);
+    }
+  };
+
   const onSubmit = (values: LoginFormValues) => {
     setAuthError(null);
     const email = values.email.toLowerCase();
 
-    // Simulated distinct auth error states for Phase 2 UI verification
     if (email.includes('unverified')) {
       setAuthError(
         'Your email address has not been verified yet. Please enter the 6-digit OTP sent to your campus inbox.',
@@ -52,8 +117,18 @@ export default function LoginPage() {
       return;
     }
 
-    pushToast({ title: 'Signed in (dev preview)', tone: 'success' });
-    router.push('/dashboard');
+    if (!supabaseReady) {
+      if (demoEnabled) {
+        void signInDemo('student');
+        return;
+      }
+      setAuthError(
+        'Live authentication is not configured for this environment yet. Contact your campus administrator.',
+      );
+      return;
+    }
+
+    setAuthError('Live email/password login requires Supabase Auth configuration.');
   };
 
   return (
@@ -66,6 +141,12 @@ export default function LoginPage() {
         {authError && (
           <Alert tone="error" title="Could not sign in">
             {authError}
+          </Alert>
+        )}
+
+        {!supabaseReady && !demoEnabled && (
+          <Alert tone="warning" title="Authentication unavailable">
+            Protected portals require Supabase authentication to be configured for this deployment.
           </Alert>
         )}
 
@@ -133,8 +214,36 @@ export default function LoginPage() {
           </Button>
         </form>
 
+        {demoEnabled && (
+          <div className="space-y-2.5 rounded-[var(--radius-md)] border border-warning/40 bg-warning-surface/60 p-3.5">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-warning-text">
+              <FlaskConical className="h-3.5 w-3.5 text-warning" aria-hidden="true" />
+              Demo Mode Logins (isolated demo data)
+            </div>
+            <div className="space-y-2">
+              {DEMO_ACCOUNTS.map((acct) => (
+                <button
+                  key={acct.role}
+                  type="button"
+                  disabled={signingInRole !== null}
+                  onClick={() => void signInDemo(acct.role)}
+                  className="flex w-full items-center justify-between rounded-[var(--radius-sm)] border border-border bg-surface px-3 py-2 text-left text-xs transition-colors hover:border-accent hover:bg-accent-soft/40 cursor-pointer disabled:opacity-60"
+                >
+                  <div>
+                    <p className="font-semibold text-text-main">{acct.label}</p>
+                    <p className="text-[11px] text-text-muted">{acct.email}</p>
+                  </div>
+                  <span className="text-[11px] font-medium text-accent">
+                    {signingInRole === acct.role ? 'Signing in...' : 'Use →'}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         <p className="text-center text-sm text-text-muted">
-          New to Campus Found?{' '}
+          New to {SITE_CONFIG.name}?{' '}
           <Link href="/register" className="font-medium text-accent hover:underline">
             Create an account
           </Link>

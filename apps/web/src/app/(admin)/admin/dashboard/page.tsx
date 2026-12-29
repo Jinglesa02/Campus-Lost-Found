@@ -1,7 +1,8 @@
 'use client';
 
+import { useMemo } from 'react';
 import { useDevStore } from '@/dev/dev-store';
-import { DEV_ADMIN_MONTHLY_SERIES, DEV_TOP_CATEGORIES } from '@/dev/seed-data';
+import { computeItemAnalytics } from '@/lib/analytics';
 import {
   DonutSplitChart,
   HorizontalBarList,
@@ -11,6 +12,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 
 export default function AdminDashboardPage() {
   const { users, items, claims, abuseReports } = useDevStore();
+
+  const { monthlySeries, topCategories } = useMemo(() => computeItemAnalytics(items), [items]);
 
   const lostCount = items.filter((i) => i.type === 'lost').length;
   const foundCount = items.filter((i) => i.type === 'found').length;
@@ -44,7 +47,7 @@ export default function AdminDashboardPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-text-main">Admin Overview</h1>
         <p className="mt-1 text-sm text-text-muted">
-          Institution-wide metrics and configuration (development seed data).
+          All counts and charts are calculated from the same {items.length} item records.
         </p>
       </div>
 
@@ -65,7 +68,7 @@ export default function AdminDashboardPage() {
         <Card>
           <CardHeader>
             <CardTitle>Lost vs Found</CardTitle>
-            <CardDescription>Current active ratio across campus.</CardDescription>
+            <CardDescription>Current ratio across {items.length} total items.</CardDescription>
           </CardHeader>
           <CardContent>
             <DonutSplitChart lostCount={lostCount} foundCount={foundCount} />
@@ -75,10 +78,10 @@ export default function AdminDashboardPage() {
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle>Monthly Reports</CardTitle>
-            <CardDescription>Six-month lost and found reporting trend.</CardDescription>
+            <CardDescription>Lost and found counts grouped by incident month.</CardDescription>
           </CardHeader>
           <CardContent>
-            <PairedBarChart data={DEV_ADMIN_MONTHLY_SERIES} />
+            <PairedBarChart data={monthlySeries} />
           </CardContent>
         </Card>
       </div>
@@ -86,10 +89,10 @@ export default function AdminDashboardPage() {
       <Card>
         <CardHeader>
           <CardTitle>Top Categories</CardTitle>
-          <CardDescription>Most frequently reported belongings this semester.</CardDescription>
+          <CardDescription>Breakdown across all {items.length} reported items.</CardDescription>
         </CardHeader>
         <CardContent>
-          <HorizontalBarList data={DEV_TOP_CATEGORIES} />
+          <HorizontalBarList data={topCategories} />
         </CardContent>
       </Card>
     </div>

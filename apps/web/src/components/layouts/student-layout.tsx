@@ -17,9 +17,11 @@ import {
   LogOut,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/features/brand-logo';
+import { DemoModeBanner } from '@/components/features/demo-mode-banner';
 import { ThemeToggle } from '@/components/features/theme-toggle';
 import { Avatar, Drawer, DropdownMenu } from '@/components/ui';
 import { useDevStore } from '@/dev/dev-store';
+import type { PageSession } from '@/lib/server/page-auth';
 import { cn } from '@/lib/cn';
 
 const SIDEBAR_ITEMS = [
@@ -42,11 +44,23 @@ const MOBILE_NAV = [
   { label: 'Profile', href: '/profile', icon: User },
 ];
 
-export function StudentLayoutShell({ children }: { children: ReactNode }) {
+export function StudentLayoutShell({
+  children,
+  session,
+}: {
+  children: ReactNode;
+  session: PageSession;
+}) {
   const pathname = usePathname();
   const router = useRouter();
-  const { currentUser, unreadCount } = useDevStore();
+  const { unreadCount } = useDevStore();
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const handleSignOut = async () => {
+    await fetch('/api/auth/demo-session', { method: 'DELETE' }).catch(() => null);
+    router.push('/');
+    router.refresh();
+  };
 
   const renderLinks = (onClick?: () => void) => (
     <nav aria-label="Student sidebar" className="space-y-1">
@@ -96,6 +110,7 @@ export function StudentLayoutShell({ children }: { children: ReactNode }) {
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
+        <DemoModeBanner forceVisible={session.isDemo} />
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border bg-surface/95 px-4 backdrop-blur-sm sm:px-6">
           <div className="flex items-center gap-3">
             <button
@@ -134,16 +149,16 @@ export function StudentLayoutShell({ children }: { children: ReactNode }) {
                   aria-label="Open profile menu"
                   className="flex items-center gap-2 rounded-full p-0.5 hover:bg-surface-subtle cursor-pointer"
                 >
-                  <Avatar name={currentUser.fullName} src={currentUser.avatarUrl} size="sm" />
+                  <Avatar name={session.fullName} size="sm" />
                   <span className="hidden text-sm font-medium text-text-main sm:inline pr-2">
-                    {currentUser.fullName.split(' ')[0]}
+                    {session.fullName.split(' ')[0]}
                   </span>
                 </button>
               }
               header={
                 <div>
-                  <p className="text-sm font-semibold text-text-main">{currentUser.fullName}</p>
-                  <p className="text-xs text-text-muted truncate">{currentUser.email}</p>
+                  <p className="text-sm font-semibold text-text-main">{session.fullName}</p>
+                  <p className="text-xs text-text-muted truncate">{session.email}</p>
                 </div>
               }
               items={[
@@ -161,10 +176,10 @@ export function StudentLayoutShell({ children }: { children: ReactNode }) {
                 },
                 {
                   id: 'logout',
-                  label: 'Back to Landing',
+                  label: 'Sign Out',
                   icon: <LogOut className="h-4 w-4" />,
                   danger: true,
-                  onSelect: () => router.push('/'),
+                  onSelect: handleSignOut,
                 },
               ]}
             />

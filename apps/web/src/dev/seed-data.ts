@@ -16,7 +16,6 @@ import type {
   DepositRecord,
   InstitutionSettings,
   ItemMatch,
-  ItemPrivateDetails,
   NotificationItem,
   NotificationPreference,
   Profile,
@@ -623,55 +622,9 @@ export const DEV_PUBLIC_ITEMS: PublicItemDTO[] = [
 ];
 
 /**
- * STAFF-ONLY ISOLATED TABLE SIMULATION.
- * Import ONLY inside staff verification screens (/staff/claims/[id]).
+ * Private identifying details moved to server-only module: `src/dev/server-private-details.ts`.
+ * They must NEVER be imported into client components or public bundles.
  */
-export const DEV_PRIVATE_DETAILS_BY_ITEM_ID: Record<string, ItemPrivateDetails> = {
-  'LF-2026-101': {
-    id: 'priv-101',
-    itemId: 'LF-2026-101',
-    identifyingMarks: 'Tiny teal origami crane sticker inside the left earcup shell.',
-    stickersOrScratches: 'Small diagonal scuff near the USB-C charging port.',
-    engravingOrSerialSnippet: 'Last 4 of serial: 9K4M',
-    hiddenContents: 'Coiled grey 3.5mm cable tucked into the mesh pouch.',
-    additionalStaffNotes: 'Deposited at Central Library desk drawer #2.',
-    createdAt: '2026-12-25T10:15:00Z',
-    updatedAt: '2026-12-25T10:15:00Z',
-  },
-  'LF-2026-103': {
-    id: 'priv-103',
-    itemId: 'LF-2026-103',
-    identifyingMarks: 'Brass compass charm clipped to the lower side strap.',
-    stickersOrScratches: 'Initials "M.P." written in faded marker inside the top pocket flap.',
-    engravingOrSerialSnippet: null,
-    hiddenContents: 'Blue spiral planner and USB-C laptop charger inside main sleeve.',
-    additionalStaffNotes: 'Stored on Shelf B4, Lost & Found Room.',
-    createdAt: '2026-12-24T08:30:00Z',
-    updatedAt: '2026-12-24T08:30:00Z',
-  },
-  'LF-2026-105': {
-    id: 'priv-105',
-    itemId: 'LF-2026-105',
-    identifyingMarks: 'Metro smart card in rear slot with chipped top-right corner.',
-    stickersOrScratches: 'Crease along the bottom edge of the billfold.',
-    engravingOrSerialSnippet: null,
-    hiddenContents: 'Two folded transit receipts from December 20.',
-    additionalStaffNotes: 'Sealed in evidence envelope #E-224 inside Safe A.',
-    createdAt: '2026-12-22T18:30:00Z',
-    updatedAt: '2026-12-22T18:30:00Z',
-  },
-  'LF-2026-108': {
-    id: 'priv-108',
-    itemId: 'LF-2026-108',
-    identifyingMarks: 'ID number ends in 079; blue campus lanyard attached.',
-    stickersOrScratches: 'Small crack near lanyard punch hole.',
-    engravingOrSerialSnippet: 'MG2025-***',
-    hiddenContents: null,
-    additionalStaffNotes: 'Stored inside locked ID tray #1.',
-    createdAt: '2026-12-19T13:00:00Z',
-    updatedAt: '2026-12-19T13:00:00Z',
-  },
-};
 
 export const DEV_MATCHES: ItemMatch[] = [
   {
@@ -1031,20 +984,3 @@ export const DEV_SETTINGS: InstitutionSettings = {
   createdAt: '2026-01-10T09:00:00Z',
   updatedAt: '2026-12-15T09:12:00Z',
 };
-
-export const DEV_ADMIN_MONTHLY_SERIES = [
-  { label: 'Jul', lost: 22, found: 18 },
-  { label: 'Aug', lost: 34, found: 29 },
-  { label: 'Sep', lost: 41, found: 35 },
-  { label: 'Oct', lost: 38, found: 31 },
-  { label: 'Nov', lost: 47, found: 40 },
-  { label: 'Dec', lost: 33, found: 28 },
-];
-
-export const DEV_TOP_CATEGORIES = [
-  { label: 'ID Cards', count: 52 },
-  { label: 'Electronics', count: 44 },
-  { label: 'Water Bottles', count: 38 },
-  { label: 'Keys', count: 29 },
-  { label: 'Wallets', count: 24 },
-];

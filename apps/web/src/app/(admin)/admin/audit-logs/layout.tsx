@@ -1,0 +1,11 @@
+import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
+
+export const metadata: Metadata = {
+  title: "Audit Logs",
+  description: "Immutable log of verification, settings, and handover actions.",
+};
+
+export default function RouteLayout({ children }: { children: ReactNode }) {
+  return children;
+}

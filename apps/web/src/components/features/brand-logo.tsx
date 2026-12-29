@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Compass } from 'lucide-react';
+import { SITE_CONFIG } from '@/lib/site-config';
 import { cn } from '@/lib/cn';
 
 export function BrandLogo({
@@ -23,9 +24,7 @@ export function BrandLogo({
         <Compass className="h-4.5 w-4.5 text-white" aria-hidden="true" />
       </span>
       {!compact && (
-        <span className="text-base leading-none whitespace-nowrap">
-          Campus <span className="text-accent">Found</span>
-        </span>
+        <span className="text-base leading-none whitespace-nowrap">{SITE_CONFIG.name}</span>
       )}
     </Link>
   );

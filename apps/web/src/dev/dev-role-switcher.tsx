@@ -60,7 +60,14 @@ export function DevRoleSwitcher() {
                   onClick={() => {
                     setRole(opt.role);
                     setExpanded(false);
-                    router.push(opt.route);
+                    void fetch('/api/auth/demo-session', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ role: opt.role }),
+                    }).finally(() => {
+                      router.push(opt.route);
+                      router.refresh();
+                    });
                   }}
                   className={cn(
                     'rounded-[var(--radius-sm)] px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors',

@@ -6,7 +6,8 @@ import {
   reportFoundItemSchema,
   reportLostItemSchema,
 } from '@campus/validation';
-import { DEV_PRIVATE_DETAILS_BY_ITEM_ID, DEV_PUBLIC_ITEMS } from '@/dev/seed-data';
+import { DEV_PUBLIC_ITEMS } from '@/dev/seed-data';
+import { DEV_PRIVATE_DETAILS_BY_ITEM_ID } from '@/dev/server-private-details';
 
 describe('Phase 2 validation & privacy guarantees', () => {
   it('enforces allowed college email domains and password rules on registration', () => {

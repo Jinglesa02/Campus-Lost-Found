@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeft, Calendar, Flag, Lock, MapPin, ShieldCheck, Tag } from 'lucide-react';
+import { canClaimItem } from '@campus/shared';
 import {
   abuseReportSchema,
   claimSubmissionSchema,
@@ -75,17 +76,34 @@ export default function ItemDetailPage({ params }: { params: Promise<{ id: strin
 
   const relatedMatch = matches.find((m) => m.foundItemId === item.id || m.lostItemId === item.id);
   const activeImage = item.images[selectedImageIdx]?.publicUrl;
+  const claimEligibility = canClaimItem(item);
 
   const onClaimSubmit = (values: ClaimSubmissionValues) => {
-    const claim = submitClaim(item.id, values.ownershipProof, values.extraProof);
-    setClaimSubmittedId(claim.id);
-    setClaimOpen(false);
-    claimForm.reset();
-    pushToast({
-      title: 'Claim submitted for staff review',
-      description: `Reference ID: ${claim.id}`,
-      tone: 'success',
-    });
+    if (!claimEligibility.allowed) {
+      pushToast({
+        title: 'Item cannot be claimed',
+        description: claimEligibility.reason,
+        tone: 'error',
+      });
+      return;
+    }
+    try {
+      const claim = submitClaim(item.id, values.ownershipProof, values.extraProof);
+      setClaimSubmittedId(claim.id);
+      setClaimOpen(false);
+      claimForm.reset();
+      pushToast({
+        title: 'Claim submitted for staff review',
+        description: `Reference ID: ${claim.id}`,
+        tone: 'success',
+      });
+    } catch (err) {
+      pushToast({
+        title: 'Could not submit claim',
+        description: err instanceof Error ? err.message : 'Item is not open for claims.',
+        tone: 'error',
+      });
+    }
   };
 
   const onAbuseSubmit = (values: AbuseReportValues) => {
@@ -272,7 +290,7 @@ export default function ItemDetailPage({ params }: { params: Promise<{ id: strin
               </dl>
 
               <div className="space-y-2.5">
-                {item.status !== 'returned' && item.status !== 'expired' && (
+                {claimEligibility.allowed ? (
                   <Button
                     variant="primary"
                     size="lg"
@@ -282,6 +300,10 @@ export default function ItemDetailPage({ params }: { params: Promise<{ id: strin
                     <ShieldCheck className="h-4.5 w-4.5" aria-hidden="true" />
                     Claim This Item
                   </Button>
+                ) : (
+                  <Alert tone="info" title="Claims unavailable">
+                    {claimEligibility.reason}
+                  </Alert>
                 )}
                 <Button
                   variant="ghost"

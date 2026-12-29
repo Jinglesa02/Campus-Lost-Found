@@ -1,6 +1,13 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Lock, ShieldCheck, Users } from 'lucide-react';
+import { SITE_CONFIG } from '@/lib/site-config';
 import { Button, Card, CardContent } from '@/components/ui';
+
+export const metadata: Metadata = {
+  title: 'About',
+  description: `Learn why ${SITE_CONFIG.name} was built and how private verification protects campus belongings.`,
+};
 
 export default function AboutPage() {
   return (
@@ -8,7 +15,7 @@ export default function AboutPage() {
       <div className="space-y-3">
         <p className="text-xs font-semibold uppercase tracking-wide text-accent">About</p>
         <h1 className="text-3xl font-semibold tracking-tight text-text-main">
-          Why we built Campus Lost &amp; Found
+          Why we built {SITE_CONFIG.name}
         </h1>
         <p className="text-base text-text-muted leading-relaxed">
           Lost belongings used to vanish in crowded messaging groups with no searchable record, no
@@ -55,7 +62,8 @@ export default function AboutPage() {
           <div>
             <h2 className="text-base font-semibold text-text-main">Need help with an item?</h2>
             <p className="mt-1 text-sm text-text-muted">
-              Visit Student Union, Room 102 or email lostandfound@campus.edu (placeholder contact).
+              Visit {SITE_CONFIG.contact.deskLocation} or email {SITE_CONFIG.contact.email}
+              {SITE_CONFIG.contact.isPlaceholder ? ' (placeholder contact).' : '.'}
             </p>
           </div>
           <Link href="/browse">
