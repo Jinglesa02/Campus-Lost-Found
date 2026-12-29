@@ -8,6 +8,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Eye, EyeOff, FlaskConical } from 'lucide-react';
 import { loginSchema, type LoginFormValues } from '@campus/validation';
 import { isDemoModeEnabled, isSupabaseConfigured, type DemoRole } from '@/lib/demo-mode';
+import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import { SITE_CONFIG } from '@/lib/site-config';
 import { useDevStore } from '@/dev/dev-store';
 import {
@@ -98,28 +99,19 @@ export default function LoginPage() {
     }
   };
 
-  const onSubmit = (values: LoginFormValues) => {
+  const onSubmit = async (values: LoginFormValues) => {
     setAuthError(null);
     const email = values.email.toLowerCase();
 
-    if (email.includes('unverified')) {
-      setAuthError(
-        'Your email address has not been verified yet. Please enter the 6-digit OTP sent to your campus inbox.',
-      );
-      return;
-    }
-    if (email.includes('unauthorized')) {
-      setAuthError('Access denied. Your account does not have permission to access this portal.');
-      return;
-    }
-    if (email.includes('wrong')) {
-      setAuthError('Invalid email or password. Double-check your credentials and try again.');
-      return;
-    }
-
     if (!supabaseReady) {
       if (demoEnabled) {
-        void signInDemo('student');
+        if (email.includes('admin') || email === 'dr.menon@campus.edu') {
+          await signInDemo('super_admin');
+        } else if (email.includes('staff') || email === 'kiran.nair@campus.edu') {
+          await signInDemo('staff');
+        } else {
+          await signInDemo('student');
+        }
         return;
       }
       setAuthError(
@@ -128,7 +120,37 @@ export default function LoginPage() {
       return;
     }
 
-    setAuthError('Live email/password login requires Supabase Auth configuration.');
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { error } = await supabase.auth.signInWithPassword({
+        email: values.email.trim(),
+        password: values.password,
+      });
+
+      if (error) {
+        const msg = error.message.toLowerCase();
+        if (msg.includes('email not confirmed') || msg.includes('not verified')) {
+          setAuthError(
+            'Your email address has not been verified yet. Please check your campus inbox for the verification code.',
+          );
+        } else {
+          setAuthError('Invalid email or password. Double-check your credentials and try again.');
+        }
+        return;
+      }
+
+      const next =
+        typeof window !== 'undefined'
+          ? new URLSearchParams(window.location.search).get('next')
+          : null;
+      const safeTarget =
+        next && next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard';
+      pushToast({ title: 'Signed in successfully', tone: 'success' });
+      router.push(safeTarget);
+      router.refresh();
+    } catch {
+      setAuthError('Unable to sign in right now. Please try again.');
+    }
   };
 
   return (
