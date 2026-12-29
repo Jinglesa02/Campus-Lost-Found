@@ -8,7 +8,6 @@ import { SITE_CONFIG } from '@/lib/site-config';
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <DemoModeBanner />
       <div className="flex-1 lg:grid lg:grid-cols-2">
       {/* Friendly visual panel on desktop */}
       <aside className="hidden flex-col justify-between bg-primary p-10 text-white lg:flex">
@@ -41,6 +40,9 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           <BrandLogo />
         </div>
         <div className="w-full max-w-md">{children}</div>
+        <div className="mt-6">
+          <DemoModeBanner />
+        </div>
       </div>
       </div>
     </div>

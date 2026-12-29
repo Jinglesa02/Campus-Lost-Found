@@ -42,7 +42,6 @@ export function PublicLayoutShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <DemoModeBanner />
       <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur-sm">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <BrandLogo />
@@ -217,10 +216,13 @@ export function PublicLayoutShell({ children }: { children: ReactNode }) {
             </div>
           </div>
           <div className="mt-8 border-t border-border pt-6 flex flex-col gap-2 text-xs text-text-muted sm:flex-row sm:items-center sm:justify-between">
-            <p>
-              © 2026 {SITE_CONFIG.name}.
-              {SITE_CONFIG.contact.isPlaceholder ? ' Placeholder campus contact details.' : ''}
-            </p>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <p>
+                © 2026 {SITE_CONFIG.name}.
+                {SITE_CONFIG.contact.isPlaceholder ? ' Placeholder campus contact details.' : ''}
+              </p>
+              <DemoModeBanner />
+            </div>
             <p>Privacy-first verification · Hidden details never shown publicly</p>
           </div>
         </div>

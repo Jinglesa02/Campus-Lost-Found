@@ -104,7 +104,6 @@ export function StaffLayoutShell({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <DemoModeBanner forceVisible={session.isDemo} />
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border bg-surface/95 px-4 backdrop-blur-sm sm:px-6">
           <div className="flex items-center gap-3 flex-1 max-w-md">
             <button
@@ -136,6 +135,7 @@ export function StaffLayoutShell({
           </div>
 
           <div className="flex items-center gap-2.5">
+            <DemoModeBanner forceVisible={session.isDemo} className="hidden sm:inline-flex" />
             <ThemeToggle />
             <Link
               href="/notifications"

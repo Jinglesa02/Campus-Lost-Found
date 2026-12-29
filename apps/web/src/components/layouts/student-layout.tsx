@@ -110,7 +110,6 @@ export function StudentLayoutShell({
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <DemoModeBanner forceVisible={session.isDemo} />
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border bg-surface/95 px-4 backdrop-blur-sm sm:px-6">
           <div className="flex items-center gap-3">
             <button
@@ -124,7 +123,10 @@ export function StudentLayoutShell({
             <div className="lg:hidden">
               <BrandLogo href="/dashboard" compact />
             </div>
-            <p className="hidden text-sm font-medium text-text-muted sm:block">Student Portal</p>
+            <div className="hidden items-center gap-2 sm:flex">
+              <p className="text-sm font-medium text-text-muted">Student Portal</p>
+              <DemoModeBanner forceVisible={session.isDemo} />
+            </div>
           </div>
 
           <div className="flex items-center gap-2.5">
