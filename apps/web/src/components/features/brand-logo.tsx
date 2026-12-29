@@ -24,7 +24,7 @@ export function BrandLogo({
         <Compass className="h-4.5 w-4.5 text-white" aria-hidden="true" />
       </span>
       {!compact && (
-        <span className="text-base leading-none whitespace-nowrap">{SITE_CONFIG.name}</span>
+        <span className="text-[15px] leading-none whitespace-nowrap">{SITE_CONFIG.name}</span>
       )}
     </Link>
   );

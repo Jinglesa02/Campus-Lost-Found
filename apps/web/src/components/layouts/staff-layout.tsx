@@ -93,12 +93,14 @@ export function StaffLayoutShell({
 
   return (
     <div className="flex min-h-screen bg-background">
-      <aside className="hidden w-64 shrink-0 border-r border-border bg-surface lg:flex lg:flex-col">
-        <div className="flex h-16 items-center justify-between border-b border-border px-5">
-          <BrandLogo href="/staff/dashboard" />
-          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold uppercase text-primary">
-            Staff
-          </span>
+      <aside className="hidden w-[272px] shrink-0 overflow-hidden border-r border-border bg-surface lg:flex lg:flex-col">
+        <div className="flex h-16 items-center border-b border-border px-4">
+          <div className="min-w-0">
+            <BrandLogo href="/staff/dashboard" className="text-[15px]" />
+            <p className="pl-[42px] -mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
+              Staff Operations
+            </p>
+          </div>
         </div>
         <div className="flex-1 overflow-y-auto p-4">{renderNav()}</div>
       </aside>
