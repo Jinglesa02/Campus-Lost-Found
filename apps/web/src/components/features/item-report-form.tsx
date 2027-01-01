@@ -15,7 +15,13 @@ import {
 } from 'lucide-react';
 import { reportFoundItemSchema, reportLostItemSchema } from '@campus/validation';
 import { DEFAULT_POLICY_VALUES } from '@campus/shared';
-import { DEV_LOCATION_HIERARCHY } from '@/dev/seed-data';
+import {
+  CAMPUS_OPTIONS,
+  CUSTOM_LOCATION_OPTION,
+  LOCATION_DETAIL_SUGGESTIONS,
+  SPECIFIC_LOCATIONS_BY_CAMPUS,
+  resolveLocationFields,
+} from '@/lib/locations';
 import { useDevStore } from '@/dev/dev-store';
 import {
   Alert,
@@ -68,7 +74,9 @@ interface ReportFormFields {
   description: string;
   campus: string;
   building: string;
-  area: string;
+  customLocation?: string;
+  area?: string;
+  locationDetails?: string;
   incidentDate: string;
   approximateTime?: string;
   additionalInfo?: string;
@@ -90,7 +98,7 @@ export function ItemReportForm({ mode }: { mode: 'lost' | 'found' }) {
   const [submittedId, setSubmittedId] = useState<string | null>(null);
 
   const today = new Date().toISOString().slice(0, 10);
-  const campusNames = Object.keys(DEV_LOCATION_HIERARCHY);
+  const campusNames = CAMPUS_OPTIONS;
 
   const resolver =
     mode === 'found' ? zodResolver(reportFoundItemSchema) : zodResolver(reportLostItemSchema);
@@ -104,9 +112,11 @@ export function ItemReportForm({ mode }: { mode: 'lost' | 'found' }) {
       name: '',
       categoryId: '',
       description: '',
-      campus: campusNames[0] ?? 'Main Campus',
-      building: Object.keys(DEV_LOCATION_HIERARCHY[campusNames[0] ?? 'Main Campus'] ?? {})[0] ?? '',
+      campus: campusNames[0],
+      building: SPECIFIC_LOCATIONS_BY_CAMPUS[campusNames[0]]?.[0] ?? 'Central Library',
+      customLocation: '',
       area: '',
+      locationDetails: '',
       incidentDate: today,
       approximateTime: '',
       additionalInfo: '',
@@ -120,26 +130,32 @@ export function ItemReportForm({ mode }: { mode: 'lost' | 'found' }) {
 
   const selectedCampus = form.watch('campus');
   const selectedBuilding = form.watch('building');
+  const isCustomLocation = selectedBuilding === CUSTOM_LOCATION_OPTION;
   const watchedName = form.watch('name');
   const watchedCategory = form.watch('categoryId');
   const imageDataUrl = form.watch('imageDataUrl');
   const imageName = form.watch('imageName');
 
-  const buildingNames = useMemo(
-    () => Object.keys(DEV_LOCATION_HIERARCHY[selectedCampus] ?? {}),
+  const specificLocationOptions = useMemo(
+    () => SPECIFIC_LOCATIONS_BY_CAMPUS[selectedCampus] ?? [CUSTOM_LOCATION_OPTION],
     [selectedCampus],
   );
 
-  const areaSuggestions = useMemo(
-    () => DEV_LOCATION_HIERARCHY[selectedCampus]?.[selectedBuilding] ?? [],
-    [selectedCampus, selectedBuilding],
+  const detailSuggestions = useMemo(
+    () => LOCATION_DETAIL_SUGGESTIONS[selectedBuilding] ?? [],
+    [selectedBuilding],
   );
 
   useEffect(() => {
-    if (buildingNames.length > 0 && !buildingNames.includes(selectedBuilding)) {
-      form.setValue('building', buildingNames[0] ?? '', { shouldValidate: true });
+    if (
+      specificLocationOptions.length > 0 &&
+      !specificLocationOptions.includes(selectedBuilding)
+    ) {
+      form.setValue('building', specificLocationOptions[0] ?? CUSTOM_LOCATION_OPTION, {
+        shouldValidate: true,
+      });
     }
-  }, [buildingNames, form, selectedBuilding]);
+  }, [specificLocationOptions, form, selectedBuilding]);
 
   // Warn before unloading with unsaved changes
   useEffect(() => {
@@ -198,14 +214,23 @@ export function ItemReportForm({ mode }: { mode: 'lost' | 'found' }) {
   };
 
   const onSubmit = (values: ReportFormFields) => {
+    const resolved = resolveLocationFields({
+      campus: values.campus,
+      building: values.building,
+      customLocation: values.customLocation,
+      locationDetails: values.locationDetails,
+      area: values.area,
+    });
     const created = createItem({
       type: mode,
       name: values.name,
       categoryId: values.categoryId,
       description: values.description,
-      campus: values.campus,
+      campus: resolved.campus,
       building: values.building,
-      area: values.area,
+      customLocation: values.customLocation,
+      locationDetails: resolved.locationDetails,
+      area: resolved.locationDetails || resolved.specificLocation,
       incidentDate: values.incidentDate,
       approximateTime: values.approximateTime,
       imageDataUrl: values.imageDataUrl,
@@ -244,7 +269,7 @@ export function ItemReportForm({ mode }: { mode: 'lost' | 'found' }) {
             <Link href={`/my-reports/${submittedId}`}>
               <Button variant="primary">View in My Reports</Button>
             </Link>
-            <Link href={mode === 'found' ? '/browse/found' : '/browse/lost'}>
+            <Link href={mode === 'found' ? '/dashboard/browse/found' : '/dashboard/browse/lost'}>
               <Button variant="outline">Browse {mode === 'found' ? 'Found' : 'Lost'} Items</Button>
             </Link>
           </div>
@@ -388,10 +413,11 @@ export function ItemReportForm({ mode }: { mode: 'lost' | 'found' }) {
         <CardHeader>
           <CardTitle>{mode === 'lost' ? 'Last-Seen Location' : 'Found Location'}</CardTitle>
           <CardDescription>
-            Choose the campus hierarchy to improve automatic matching accuracy.
+            Choose a campus and specific location—or select &ldquo;Custom Location&rdquo; to enter
+            any exact spot on campus.
           </CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-3">
+        <CardContent className="grid gap-4 sm:grid-cols-2">
           <div>
             <Label htmlFor="loc-campus" required>
               Campus
@@ -406,36 +432,62 @@ export function ItemReportForm({ mode }: { mode: 'lost' | 'found' }) {
           </div>
           <div>
             <Label htmlFor="loc-building" required>
-              Building
+              Specific Location
             </Label>
             <Select id="loc-building" className="mt-1.5" {...form.register('building')}>
-              {buildingNames.map((b) => (
-                <option key={b} value={b}>
-                  {b}
+              {specificLocationOptions.map((loc) => (
+                <option key={loc} value={loc}>
+                  {loc}
                 </option>
               ))}
             </Select>
           </div>
-          <div>
-            <Label htmlFor="loc-area" required>
-              Room or Area
-            </Label>
+
+          {isCustomLocation && (
+            <div className="sm:col-span-2">
+              <Label htmlFor="loc-custom" required>
+                Custom Location Name
+              </Label>
+              <Input
+                id="loc-custom"
+                placeholder="e.g. Near Bus Stand, Old Workshop Behind Block C, Basketball Court"
+                hasError={Boolean(errors.customLocation)}
+                className="mt-1.5"
+                {...form.register('customLocation')}
+              />
+              {errors.customLocation && (
+                <p role="alert" className="mt-1 text-xs text-error-text">
+                  {errors.customLocation.message}
+                </p>
+              )}
+            </div>
+          )}
+
+          <div className="sm:col-span-2">
+            <Label htmlFor="loc-details">Additional Location Details</Label>
             <Input
-              id="loc-area"
+              id="loc-details"
               list="area-suggestions"
-              placeholder="e.g. 2nd Floor Quiet Zone"
-              hasError={Boolean(errors.area)}
+              placeholder={
+                isCustomLocation
+                  ? 'e.g. Near the main entrance, opposite the notice board'
+                  : 'e.g. Second floor, Room 204, near the window seats'
+              }
+              hasError={Boolean(errors.locationDetails)}
               className="mt-1.5"
-              {...form.register('area')}
+              {...form.register('locationDetails')}
             />
             <datalist id="area-suggestions">
-              {areaSuggestions.map((area) => (
+              {detailSuggestions.map((area) => (
                 <option key={area} value={area} />
               ))}
             </datalist>
-            {errors.area && (
+            <p className="mt-1 text-xs text-text-muted">
+              Optional — include floor, room number, landmark, or nearby spot.
+            </p>
+            {errors.locationDetails && (
               <p role="alert" className="mt-1 text-xs text-error-text">
-                {errors.area.message}
+                {errors.locationDetails.message}
               </p>
             )}
           </div>

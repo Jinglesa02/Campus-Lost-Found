@@ -33,11 +33,15 @@ export function BrowseCatalog({
   hideTypeTabs = false,
   title = 'Browse Campus Items',
   description = 'Search reported lost and found belongings across campus. Public listings never expose private verification details.',
+  itemHrefPrefix = '/items',
+  reportHrefPrefix = '/report',
 }: {
   initialType?: TypeFilter;
   hideTypeTabs?: boolean;
   title?: string;
   description?: string;
+  itemHrefPrefix?: string;
+  reportHrefPrefix?: string;
 }) {
   const { items, categories } = useDevStore();
   const [typeFilter, setTypeFilter] = useState<TypeFilter>(initialType);
@@ -287,12 +291,13 @@ export function BrowseCatalog({
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
+        <div className="min-w-0">
           <h1 className="text-2xl font-semibold tracking-tight text-text-main">{title}</h1>
-          <p className="mt-1.5 max-w-2xl text-sm text-text-muted leading-relaxed">{description}</p>
+          <p className="mt-1.5 max-w-xl text-sm text-text-muted leading-relaxed">{description}</p>
         </div>
         {!hideTypeTabs && (
           <Tabs
+            className="self-start sm:self-end shrink-0"
             tabs={[
               { id: 'all', label: 'All', count: items.length },
               { id: 'lost', label: 'Lost', count: items.filter((i) => i.type === 'lost').length },
@@ -449,7 +454,7 @@ export function BrowseCatalog({
                   <Button variant="outline" onClick={clearAll}>
                     Clear Filters
                   </Button>
-                  <Link href={typeFilter === 'found' ? '/report/found' : '/report/lost'}>
+                  <Link href={typeFilter === 'found' ? `${reportHrefPrefix}/found` : `${reportHrefPrefix}/lost`}>
                     <Button variant="primary">Report an Item</Button>
                   </Link>
                 </div>
@@ -458,7 +463,7 @@ export function BrowseCatalog({
           ) : (
             <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {paginated.map((item) => (
-                <ItemCard key={item.id} item={item} />
+                <ItemCard key={item.id} item={item} href={`${itemHrefPrefix}/${item.id}`} />
               ))}
             </div>
           )}

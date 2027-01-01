@@ -121,7 +121,10 @@ html.theme-transition *::after {
 .page-atmosphere,
 .band-highlights,
 .band-features,
-.band-benefits {
+.band-benefits,
+.auth-stage,
+.auth-panel,
+.portal-canvas {
   position: relative;
   isolation: isolate;
 }
@@ -135,7 +138,13 @@ html.theme-transition *::after {
 .band-features::before,
 .band-features::after,
 .band-benefits::before,
-.band-benefits::after {
+.band-benefits::after,
+.auth-stage::before,
+.auth-stage::after,
+.auth-panel::before,
+.auth-panel::after,
+.portal-canvas::before,
+.portal-canvas::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -148,7 +157,10 @@ html.theme-transition *::after {
 .page-atmosphere::before,
 .band-highlights::before,
 .band-features::before,
-.band-benefits::before {
+.band-benefits::before,
+.auth-stage::before,
+.auth-panel::before,
+.portal-canvas::before {
   opacity: 1;
 }
 
@@ -156,7 +168,10 @@ html.theme-transition *::after {
 .page-atmosphere::after,
 .band-highlights::after,
 .band-features::after,
-.band-benefits::after {
+.band-benefits::after,
+.auth-stage::after,
+.auth-panel::after,
+.portal-canvas::after {
   opacity: 0;
 }
 
@@ -164,7 +179,10 @@ html.theme-transition *::after {
 [data-theme='dark'] .page-atmosphere::before,
 [data-theme='dark'] .band-highlights::before,
 [data-theme='dark'] .band-features::before,
-[data-theme='dark'] .band-benefits::before {
+[data-theme='dark'] .band-benefits::before,
+[data-theme='dark'] .auth-stage::before,
+[data-theme='dark'] .auth-panel::before,
+[data-theme='dark'] .portal-canvas::before {
   opacity: 0;
 }
 
@@ -172,7 +190,10 @@ html.theme-transition *::after {
 [data-theme='dark'] .page-atmosphere::after,
 [data-theme='dark'] .band-highlights::after,
 [data-theme='dark'] .band-features::after,
-[data-theme='dark'] .band-benefits::after {
+[data-theme='dark'] .band-benefits::after,
+[data-theme='dark'] .auth-stage::after,
+[data-theme='dark'] .auth-panel::after,
+[data-theme='dark'] .portal-canvas::after {
   opacity: 1;
 }
 
@@ -262,6 +283,73 @@ html.theme-transition *::after {
     rgba(18, 25, 46, 0.92) 50%,
     rgba(30, 27, 75, 0.65) 100%
   );
+}
+
+/* Authentication visual stages */
+.auth-panel::before {
+  background:
+    radial-gradient(560px 420px at 18% 12%, rgba(99, 102, 241, 0.45), transparent 62%),
+    radial-gradient(480px 380px at 88% 84%, rgba(20, 184, 166, 0.34), transparent 60%),
+    radial-gradient(360px 280px at 78% 18%, rgba(129, 140, 248, 0.24), transparent 65%),
+    linear-gradient(155deg, #1e1b4b 0%, #272765 52%, #115e59 100%);
+}
+
+.auth-panel::after {
+  background:
+    radial-gradient(540px 420px at 18% 12%, rgba(79, 70, 229, 0.32), transparent 64%),
+    radial-gradient(460px 380px at 86% 86%, rgba(13, 148, 136, 0.24), transparent 62%),
+    linear-gradient(155deg, #0d1228 0%, #17183a 55%, #0c262a 100%);
+}
+
+.auth-stage::before {
+  background:
+    radial-gradient(640px 420px at 88% 8%, rgba(99, 102, 241, 0.16), transparent 62%),
+    radial-gradient(560px 400px at 12% 92%, rgba(20, 184, 166, 0.14), transparent 62%),
+    radial-gradient(420px 320px at 50% 45%, rgba(251, 191, 36, 0.08), transparent 66%),
+    linear-gradient(180deg, #f4f6fd 0%, #f8faff 50%, #f0f9f7 100%);
+}
+
+.auth-stage::after {
+  background:
+    radial-gradient(640px 420px at 85% 10%, rgba(99, 102, 241, 0.14), transparent 64%),
+    radial-gradient(520px 380px at 14% 88%, rgba(20, 184, 166, 0.1), transparent 64%),
+    linear-gradient(180deg, #0b1020 0%, #0f162d 52%, #0c1a24 100%);
+}
+
+/* Authenticated portal calm ambient canvas */
+.portal-canvas::before {
+  background:
+    radial-gradient(840px 420px at 96% 0%, rgba(99, 102, 241, 0.085), transparent 65%),
+    radial-gradient(720px 380px at 8% 100%, rgba(20, 184, 166, 0.075), transparent 65%),
+    radial-gradient(500px 320px at 45% 24%, rgba(56, 189, 248, 0.045), transparent 70%),
+    linear-gradient(180deg, #f5f7fd 0%, #f2f5fb 55%, #f3f8f7 100%);
+}
+
+.portal-canvas::after {
+  background:
+    radial-gradient(780px 420px at 92% 0%, rgba(99, 102, 241, 0.11), transparent 65%),
+    radial-gradient(640px 380px at 10% 100%, rgba(20, 184, 166, 0.07), transparent 65%),
+    linear-gradient(180deg, #0b1020 0%, #0d1428 58%, #0c1722 100%);
+}
+
+.auth-subtle-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.portal-card-hover {
+  transition:
+    transform var(--duration-base) var(--easing-standard),
+    box-shadow var(--duration-base) var(--easing-standard),
+    border-color var(--duration-fast) var(--easing-standard);
+}
+
+.portal-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: color-mix(in srgb, var(--color-accent) 32%, var(--color-border));
 }
 
 @media (prefers-reduced-motion: reduce) {

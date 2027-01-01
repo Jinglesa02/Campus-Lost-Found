@@ -50,7 +50,9 @@ interface CreateItemInput {
   description: string;
   campus: string;
   building: string;
-  area: string;
+  customLocation?: string;
+  locationDetails?: string;
+  area?: string;
   incidentDate: string;
   approximateTime?: string;
   imageDataUrl?: string;
@@ -153,6 +155,14 @@ export function DevStoreProvider({ children }: { children: ReactNode }) {
         .toISOString()
         .slice(0, 10);
 
+      const resolvedSpecific =
+        input.building === 'Custom Location'
+          ? (input.customLocation?.trim() || 'Custom Location')
+          : input.building.trim();
+      const resolvedDetails = (input.locationDetails ?? input.area ?? '').trim();
+      const breadcrumbParts = [input.campus.trim(), resolvedSpecific];
+      if (resolvedDetails) breadcrumbParts.push(resolvedDetails);
+
       const newItem: PublicItemDTO = {
         id,
         type: input.type,
@@ -161,8 +171,11 @@ export function DevStoreProvider({ children }: { children: ReactNode }) {
         categoryId: input.categoryId,
         categoryName: cat?.name ?? 'Other',
         locationId: `loc-${Date.now()}`,
-        locationName: input.area,
-        locationBreadcrumb: `${input.campus} / ${input.building} / ${input.area}`,
+        locationName: resolvedDetails ? `${resolvedSpecific} — ${resolvedDetails}` : resolvedSpecific,
+        locationBreadcrumb: breadcrumbParts.join(' / '),
+        campus: input.campus.trim(),
+        specificLocation: resolvedSpecific,
+        locationDetails: resolvedDetails || null,
         incidentDate: input.incidentDate,
         approximateTime: input.approximateTime || null,
         status: input.type === 'found' ? 'found' : 'lost',

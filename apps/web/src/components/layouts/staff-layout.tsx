@@ -74,14 +74,23 @@ export function StaffLayoutShell({
             href={item.href}
             onClick={onClick}
             className={cn(
-              'flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-sm font-medium transition-colors',
+              'group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-[var(--duration-fast)]',
               active
-                ? 'bg-accent-soft text-text-main'
+                ? 'bg-accent-soft text-primary shadow-xs dark:text-text-main'
                 : 'text-text-muted hover:bg-surface-subtle hover:text-text-main',
             )}
           >
+            {active && (
+              <span
+                aria-hidden="true"
+                className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-accent"
+              />
+            )}
             <Icon
-              className={cn('h-4.5 w-4.5', active ? 'text-accent' : 'text-secondary')}
+              className={cn(
+                'h-4.5 w-4.5 transition-colors',
+                active ? 'text-accent' : 'text-text-secondary group-hover:text-text-main',
+              )}
               aria-hidden="true"
             />
             {item.label}
@@ -92,8 +101,8 @@ export function StaffLayoutShell({
   );
 
   return (
-    <div className="flex min-h-screen bg-background">
-      <aside className="hidden w-[272px] shrink-0 overflow-hidden border-r border-border bg-surface lg:flex lg:flex-col">
+    <div className="portal-canvas flex min-h-screen">
+      <aside className="hidden w-[272px] shrink-0 overflow-hidden border-r border-border/80 bg-surface/92 backdrop-blur-md lg:flex lg:flex-col">
         <div className="flex h-16 items-center border-b border-border px-4">
           <div className="min-w-0">
             <BrandLogo href="/staff/dashboard" className="text-[15px]" />
@@ -106,7 +115,7 @@ export function StaffLayoutShell({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border bg-surface/95 px-4 backdrop-blur-sm sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border/80 bg-surface/85 px-4 backdrop-blur-md sm:px-6">
           <div className="flex items-center gap-3 flex-1 max-w-md">
             <button
               type="button"

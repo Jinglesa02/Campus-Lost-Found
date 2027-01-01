@@ -21,7 +21,7 @@ export function Tabs({ tabs, activeTab, onChange, className }: TabsProps) {
     <div
       role="tablist"
       className={cn(
-        'inline-flex flex-wrap items-center gap-1 rounded-[var(--radius-md)] border border-border bg-surface-subtle p-1',
+        'inline-flex shrink-0 flex-nowrap items-center gap-1 overflow-x-auto rounded-xl border border-border bg-surface-subtle p-1 max-w-full',
         className,
       )}
     >

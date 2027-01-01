@@ -55,12 +55,16 @@ export default function MyReportDetailPage({ params }: { params: Promise<{ id: s
       </Link>
 
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <p className="text-xs font-mono text-text-muted">{item.id}</p>
           <h1 className="text-2xl font-semibold tracking-tight text-text-main">{item.name}</h1>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={item.status} />
-            <span className="text-xs text-text-muted">{item.locationBreadcrumb}</span>
+            <span className="text-xs text-text-muted">
+              {item.campus && item.specificLocation
+                ? `${item.campus} · ${item.specificLocation}${item.locationDetails ? ` (${item.locationDetails})` : ''}`
+                : item.locationBreadcrumb}
+            </span>
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -127,8 +131,8 @@ export default function MyReportDetailPage({ params }: { params: Promise<{ id: s
                 return (
                   <Link
                     key={m.id}
-                    href={`/items/${other.id}`}
-                    className="flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-border p-3.5 hover:bg-surface-subtle/60"
+                    href={`/dashboard/items/${other.id}`}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-border/80 p-3.5 transition-colors hover:border-border-strong hover:bg-surface-subtle/60"
                   >
                     <div className="min-w-0">
                       <p className="text-sm font-medium text-text-main truncate">{other.name}</p>

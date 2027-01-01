@@ -5,10 +5,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, Mail, User } from 'lucide-react';
 import { createRegisterSchema, type RegisterFormValues } from '@campus/validation';
 import { useDevStore } from '@/dev/dev-store';
 import {
+  Alert,
   Button,
   Card,
   CardContent,
@@ -43,6 +44,8 @@ export default function RegisterPage() {
   const { departments, settings } = useDevStore();
   const { pushToast } = useToast();
   const [showPassword, setShowPassword] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const schema = useMemo(
     () => createRegisterSchema(settings.allowedEmailDomains),
@@ -67,36 +70,90 @@ export default function RegisterPage() {
   const strength = getPasswordStrength(watchedPassword);
   const errors = form.formState.errors;
 
-  const onSubmit = () => {
-    pushToast({
-      title: 'Verification code sent',
-      description: 'Enter the 6-digit OTP to activate your campus account.',
-      tone: 'success',
-    });
-    router.push('/verify-otp');
+  const onSubmit = async (values: RegisterFormValues) => {
+    setSubmitError(null);
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(values),
+      });
+      const json = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        data?: {
+          email?: string;
+          alreadyVerified?: boolean;
+          emailSent?: boolean;
+          emailStatus?: string;
+          message?: string;
+        };
+        error?: { code?: string; message?: string };
+      } | null;
+
+      if (!res.ok || !json?.ok) {
+        setSubmitError(json?.error?.message ?? 'Could not complete registration. Please try again.');
+        return;
+      }
+
+      if (json.data?.alreadyVerified) {
+        pushToast({
+          title: 'Account already verified',
+          description: 'Please sign in with your college email.',
+          tone: 'info',
+        });
+        router.push('/login');
+        return;
+      }
+
+      const targetEmail = encodeURIComponent(json.data?.email ?? values.email.trim().toLowerCase());
+      const status = encodeURIComponent(json.data?.emailStatus ?? 'sent');
+      pushToast({
+        title: json.data?.emailSent ? 'Verification email sent' : 'Registration received',
+        description: json.data?.message,
+        tone: json.data?.emailSent ? 'success' : 'info',
+      });
+      router.push(`/verify-otp?email=${targetEmail}&status=${status}`);
+    } catch {
+      setSubmitError('Network error during registration. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <Card className="animate-fade-up">
-      <CardHeader>
-        <CardTitle className="text-xl">Create your account</CardTitle>
+    <Card className="animate-fade-up rounded-2xl border-border/80 bg-surface/95 shadow-md backdrop-blur-md">
+      <CardHeader className="space-y-1.5">
+        <CardTitle className="text-2xl font-bold tracking-tight">Create your account</CardTitle>
         <CardDescription>
-          Use your college or university email ({settings.allowedEmailDomains.join(', ')})
+          Register with your college or university email ({settings.allowedEmailDomains.join(', ')})
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        {submitError && (
+          <Alert tone="error" title="Registration could not be completed">
+            {submitError}
+          </Alert>
+        )}
+
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
           <div>
             <Label htmlFor="reg-name" required>
               Full Name
             </Label>
-            <Input
-              id="reg-name"
-              placeholder="e.g. Ananya Rao"
-              hasError={Boolean(errors.fullName)}
-              className="mt-1.5"
-              {...form.register('fullName')}
-            />
+            <div className="relative mt-1.5">
+              <User
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary"
+                aria-hidden="true"
+              />
+              <Input
+                id="reg-name"
+                placeholder="Enter your full name"
+                hasError={Boolean(errors.fullName)}
+                className="pl-10"
+                {...form.register('fullName')}
+              />
+            </div>
             {errors.fullName && (
               <p role="alert" className="mt-1 text-xs text-error-text">
                 {errors.fullName.message}
@@ -108,14 +165,20 @@ export default function RegisterPage() {
             <Label htmlFor="reg-email" required>
               College Email
             </Label>
-            <Input
-              id="reg-email"
-              type="email"
-              placeholder="you@college.edu.in"
-              hasError={Boolean(errors.email)}
-              className="mt-1.5"
-              {...form.register('email')}
-            />
+            <div className="relative mt-1.5">
+              <Mail
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary"
+                aria-hidden="true"
+              />
+              <Input
+                id="reg-email"
+                type="email"
+                placeholder="you@college.edu.in"
+                hasError={Boolean(errors.email)}
+                className="pl-10"
+                {...form.register('email')}
+              />
+            </div>
             {errors.email && (
               <p role="alert" className="mt-1 text-xs text-error-text">
                 {errors.email.message}
@@ -130,7 +193,7 @@ export default function RegisterPage() {
               </Label>
               <Input
                 id="reg-id"
-                placeholder="CS2024-118"
+                placeholder="Your institutional ID"
                 hasError={Boolean(errors.studentId)}
                 className="mt-1.5"
                 {...form.register('studentId')}
@@ -234,14 +297,14 @@ export default function RegisterPage() {
             </p>
           )}
 
-          <Button type="submit" variant="primary" size="lg" className="w-full">
-            Continue to Verification
+          <Button type="submit" variant="primary" size="lg" loading={submitting} className="w-full">
+            Create Account &amp; Verify Email
           </Button>
         </form>
 
         <p className="text-center text-sm text-text-muted">
           Already have an account?{' '}
-          <Link href="/login" className="font-medium text-accent hover:underline">
+          <Link href="/login" className="font-semibold text-accent hover:underline">
             Sign in
           </Link>
         </p>

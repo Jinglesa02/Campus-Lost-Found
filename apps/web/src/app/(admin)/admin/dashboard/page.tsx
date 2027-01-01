@@ -52,12 +52,14 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* 9 Stat Cards */}
-      <div className="grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-5">
+      <div className="grid gap-4 grid-cols-2 sm:grid-cols-3 xl:grid-cols-5">
         {stats.map((s) => (
-          <Card key={s.label}>
-            <CardContent className="p-4">
+          <Card key={s.label} className="portal-card-hover">
+            <CardContent className="p-5">
               <p className="text-xs font-medium text-text-muted">{s.label}</p>
-              <p className="mt-1.5 text-2xl font-semibold text-text-main">{s.value}</p>
+              <p className="mt-2 text-2xl font-bold tracking-tight text-text-main tabular-nums">
+                {s.value}
+              </p>
             </CardContent>
           </Card>
         ))}

@@ -5,7 +5,7 @@ export function TableWrapper({ className, ...props }: HTMLAttributes<HTMLDivElem
   return (
     <div
       className={cn(
-        'w-full overflow-x-auto rounded-[var(--radius-lg)] border border-border bg-surface shadow-xs',
+        'w-full overflow-x-auto rounded-2xl border border-border/90 bg-surface shadow-xs',
         className,
       )}
       {...props}

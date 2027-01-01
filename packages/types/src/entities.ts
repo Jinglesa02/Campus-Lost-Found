@@ -81,6 +81,9 @@ export interface PublicItemDTO extends Timestamps {
   locationId: string;
   locationName: string;
   locationBreadcrumb: string;
+  campus?: string;
+  specificLocation?: string;
+  locationDetails?: string | null;
   incidentDate: string;
   approximateTime: string | null;
   status: ItemStatus;

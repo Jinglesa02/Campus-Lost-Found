@@ -68,16 +68,38 @@ export function PublicLayoutShell({ children }: { children: ReactNode }) {
 
           <div className="hidden items-center gap-2.5 lg:flex">
             <ThemeToggle />
-            <Link href="/login">
-              <Button variant="ghost" size="sm">
-                Login
-              </Button>
-            </Link>
-            <Link href="/register">
-              <Button variant="primary" size="sm">
-                Get Started
-              </Button>
-            </Link>
+            {sessionRole ? (
+              <Link
+                href={
+                  sessionRole === 'super_admin'
+                    ? '/admin/dashboard'
+                    : sessionRole === 'staff'
+                      ? '/staff/dashboard'
+                      : '/dashboard'
+                }
+              >
+                <Button variant="primary" size="sm">
+                  {sessionRole === 'super_admin'
+                    ? 'Admin Console'
+                    : sessionRole === 'staff'
+                      ? 'Staff Portal'
+                      : 'Dashboard'}
+                </Button>
+              </Link>
+            ) : (
+              <>
+                <Link href="/login">
+                  <Button variant="ghost" size="sm">
+                    Login
+                  </Button>
+                </Link>
+                <Link href="/register">
+                  <Button variant="primary" size="sm">
+                    Get Started
+                  </Button>
+                </Link>
+              </>
+            )}
           </div>
 
           <button
@@ -106,16 +128,39 @@ export function PublicLayoutShell({ children }: { children: ReactNode }) {
               ))}
             </nav>
             <div className="mt-4 flex flex-col gap-2">
-              <Link href="/login" onClick={() => setMobileOpen(false)}>
-                <Button variant="outline" className="w-full">
-                  Login
-                </Button>
-              </Link>
-              <Link href="/register" onClick={() => setMobileOpen(false)}>
-                <Button variant="primary" className="w-full">
-                  Get Started
-                </Button>
-              </Link>
+              {sessionRole ? (
+                <Link
+                  href={
+                    sessionRole === 'super_admin'
+                      ? '/admin/dashboard'
+                      : sessionRole === 'staff'
+                        ? '/staff/dashboard'
+                        : '/dashboard'
+                  }
+                  onClick={() => setMobileOpen(false)}
+                >
+                  <Button variant="primary" className="w-full">
+                    {sessionRole === 'super_admin'
+                      ? 'Admin Console'
+                      : sessionRole === 'staff'
+                        ? 'Staff Portal'
+                        : 'Dashboard'}
+                  </Button>
+                </Link>
+              ) : (
+                <>
+                  <Link href="/login" onClick={() => setMobileOpen(false)}>
+                    <Button variant="outline" className="w-full">
+                      Login
+                    </Button>
+                  </Link>
+                  <Link href="/register" onClick={() => setMobileOpen(false)}>
+                    <Button variant="primary" className="w-full">
+                      Get Started
+                    </Button>
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         )}

@@ -89,9 +89,11 @@ const baseReportItemSchema = z.object({
     .trim()
     .min(10, 'Add a brief public description (at least 10 characters)')
     .max(1000, 'Description must be 1000 characters or fewer'),
-  campus: z.string().min(1, 'Select a campus'),
-  building: z.string().min(1, 'Select a building'),
-  area: z.string().trim().min(2, 'Specify the room, floor, or nearby area').max(100),
+  campus: z.string().trim().min(1, 'Select a campus'),
+  building: z.string().trim().min(1, 'Select a specific location'),
+  customLocation: z.string().trim().max(100).optional(),
+  area: z.string().trim().max(160).optional().default(''),
+  locationDetails: z.string().trim().max(160).optional(),
   incidentDate: isoDateSchema.refine(isNotFutureDate, {
     message: 'Date cannot be in the future',
   }),
@@ -101,11 +103,36 @@ const baseReportItemSchema = z.object({
   imageName: z.string().optional(),
 });
 
-export const reportLostItemSchema = baseReportItemSchema.extend({
+function validateFlexibleLocation(
+  data: { building: string; customLocation?: string; area?: string; locationDetails?: string },
+  ctx: z.RefinementCtx,
+) {
+  if (data.building === 'Custom Location') {
+    const custom = (data.customLocation ?? '').trim();
+    if (custom.length < 2) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['customLocation'],
+        message: 'Enter the custom location (at least 2 characters)',
+      });
+    }
+  } else {
+    const details = (data.locationDetails ?? data.area ?? '').trim();
+    if (details.length > 0 && details.length < 2) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['locationDetails'],
+        message: 'Location details must be at least 2 characters',
+      });
+    }
+  }
+}
+
+const reportLostObjectSchema = baseReportItemSchema.extend({
   type: z.literal('lost'),
 });
 
-export const reportFoundItemSchema = baseReportItemSchema.extend({
+const reportFoundObjectSchema = baseReportItemSchema.extend({
   type: z.literal('found'),
   privateIdentifyingMarks: z
     .string()
@@ -116,10 +143,13 @@ export const reportFoundItemSchema = baseReportItemSchema.extend({
   privateEngravingOrSerial: z.string().max(200).optional(),
 });
 
-export const reportItemSchema = z.discriminatedUnion('type', [
-  reportLostItemSchema,
-  reportFoundItemSchema,
-]);
+export const reportLostItemSchema = reportLostObjectSchema.superRefine(validateFlexibleLocation);
+
+export const reportFoundItemSchema = reportFoundObjectSchema.superRefine(validateFlexibleLocation);
+
+export const reportItemSchema = z
+  .discriminatedUnion('type', [reportLostObjectSchema, reportFoundObjectSchema])
+  .superRefine(validateFlexibleLocation);
 
 export type ReportLostFormValues = z.infer<typeof reportLostItemSchema>;
 export type ReportFoundFormValues = z.infer<typeof reportFoundItemSchema>;

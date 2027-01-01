@@ -1,49 +1,99 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
+import { CheckCircle2, Compass, Lock, ShieldCheck } from 'lucide-react';
 import { BrandLogo } from '@/components/features/brand-logo';
 import { DemoModeBanner } from '@/components/features/demo-mode-banner';
+import { ThemeToggle } from '@/components/features/theme-toggle';
 import { AuthIllustration } from '@/components/illustrations/auth-illustration';
 import { SITE_CONFIG } from '@/lib/site-config';
 
+const AUTH_HIGHLIGHTS = [
+  { icon: ShieldCheck, label: 'Verified college & university email access' },
+  { icon: Lock, label: 'Private identifying details stay sealed to staff' },
+  { icon: CheckCircle2, label: 'ID-verified handovers with digital receipts' },
+];
+
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <div className="flex-1 lg:grid lg:grid-cols-2">
-      {/* Friendly visual panel on desktop */}
-      <aside className="hidden flex-col justify-between bg-primary p-10 text-white lg:flex">
-        <Link href="/" className="inline-flex items-center gap-2.5 text-white font-semibold">
-          <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-surface/15 text-accent font-bold">
-            CF
-          </span>
-          <span className="text-base tracking-tight">{SITE_CONFIG.name}</span>
-        </Link>
+    <div className="flex min-h-screen flex-col lg:grid lg:grid-cols-[1.02fr_1fr]">
+      {/* Left Branded Visual Panel (Desktop) */}
+      <aside className="auth-panel hidden flex-col justify-between overflow-hidden p-10 text-white lg:flex xl:p-12">
+        <div
+          aria-hidden="true"
+          className="auth-subtle-grid pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_80%)]"
+        />
 
-        <div className="my-auto flex flex-col items-center text-center space-y-6">
-          <AuthIllustration className="w-full max-w-sm" />
-          <div className="max-w-sm space-y-2">
-            <h2 className="text-xl font-semibold tracking-tight">Verified campus community</h2>
-            <p className="text-sm text-white/75 leading-relaxed">
-              Sign in with your college email to report items, receive automatic matches, and track
-              secure staff-verified handovers.
-            </p>
-          </div>
+        <div className="relative z-10 flex items-center justify-between">
+          <Link href="/" className="inline-flex items-center gap-2.5 text-white font-semibold">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25 backdrop-blur-sm">
+              <Compass className="h-5 w-5 text-white" aria-hidden="true" />
+            </span>
+            <span className="text-base tracking-tight">{SITE_CONFIG.name}</span>
+          </Link>
         </div>
 
-        <p className="text-xs text-white/60">
-          Private identifying details are never shared publicly.
+        <div className="relative z-10 my-auto flex flex-col items-center text-center space-y-7 py-8">
+          <div className="w-full max-w-md rounded-3xl border border-white/15 bg-white/8 p-5 shadow-lg backdrop-blur-sm">
+            <AuthIllustration className="w-full" />
+          </div>
+
+          <div className="max-w-md space-y-2.5">
+            <h2 className="text-2xl font-bold tracking-tight text-white">
+              Reuniting campus belongings safely
+            </h2>
+            <p className="text-sm text-indigo-100/85 leading-relaxed">
+              Report lost or found items in one centralized hub, receive smart match alerts, and
+              verify ownership through authorized campus staff.
+            </p>
+          </div>
+
+          <ul className="w-full max-w-sm space-y-2.5 text-left text-xs font-medium text-indigo-50/90">
+            {AUTH_HIGHLIGHTS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <li
+                  key={item.label}
+                  className="flex items-center gap-2.5 rounded-xl border border-white/12 bg-white/8 px-3.5 py-2.5 backdrop-blur-xs"
+                >
+                  <Icon className="h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
+                  <span>{item.label}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        <p className="relative z-10 text-xs text-indigo-100/65">
+          © 2026 {SITE_CONFIG.name} · Privacy-first campus verification
         </p>
       </aside>
 
-      {/* Form column */}
-      <div className="flex min-h-screen flex-col items-center justify-center px-4 py-10 sm:px-8">
-        <div className="mb-8 lg:hidden">
-          <BrandLogo />
-        </div>
-        <div className="w-full max-w-md">{children}</div>
-        <div className="mt-6">
-          <DemoModeBanner />
-        </div>
-      </div>
+      {/* Right Form Stage (All viewports — rich subtle ambient gradient & dot grid) */}
+      <div className="auth-stage flex min-h-screen flex-col">
+        <div
+          aria-hidden="true"
+          className="hero-dot-grid pointer-events-none absolute inset-0 opacity-45 [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_85%)]"
+        />
+
+        <header className="relative z-10 flex items-center justify-between px-5 pt-5 sm:px-8">
+          <div className="lg:hidden">
+            <BrandLogo />
+          </div>
+          <Link
+            href="/"
+            className="hidden text-xs font-medium text-text-muted hover:text-text-main lg:inline-flex items-center gap-1"
+          >
+            ← Back to Home
+          </Link>
+          <ThemeToggle />
+        </header>
+
+        <main className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 py-8 sm:px-8">
+          <div className="w-full max-w-md">{children}</div>
+          <div className="mt-6">
+            <DemoModeBanner />
+          </div>
+        </main>
       </div>
     </div>
   );

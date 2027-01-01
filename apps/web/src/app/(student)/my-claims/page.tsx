@@ -44,7 +44,7 @@ export default function MyClaimsPage() {
           title="No claims submitted yet"
           description="When you find a matching item in Browse, click Claim This Item to begin verification."
           action={
-            <Link href="/browse/found">
+            <Link href="/dashboard/browse/found">
               <Button variant="primary">Browse Found Items</Button>
             </Link>
           }
